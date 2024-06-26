@@ -10,6 +10,7 @@ Colloquial requirements:
 	* I want to know when I need to show up to pick this thing up and have some leeway to show up late by a day or a week
 * Allow me to do as much remote administration as possible ^remote-administration
 * Avoid liability and provide deniability where possible ^liability-deniability
+* It should be cheap and replaceable ^cost-replacement
 
 Requirements:
 * [[#^navigate-to-destination]]
@@ -39,3 +40,6 @@ Requirements:
 	* Drone must identify its operator minimally upon inspection
 * [[#^liability-deniability]]
 	* Drone must cause as little damage as possible to anything it could encounter
+* [[#^cost-replacement]]
+	* Minimize cost of parts
+	* Minimize complexity of manufacture
