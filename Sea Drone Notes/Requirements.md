@@ -1,9 +1,7 @@
-Back to [[Sea Drone Project Overview]]
-
 Colloquial requirements:
-* Go somewhere
+* Go somewhere ^go-somewhere
 	* The whole point is to go where I can't
-	* [[Navigate To Destination]]
+	* [[Navigate to Destination]]
 * Take pictures ^take-measurements
 	* I want to experience what happened there in great detail eventually
 * Let me know what's happening regularly ^self-report-status

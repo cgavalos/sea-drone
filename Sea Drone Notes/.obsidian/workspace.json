@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Navigate To Destination.md",
+                "file": "Control Systems & Algorithms.md",
                 "mode": "source",
                 "source": false
               }
@@ -85,14 +85,14 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Navigate To Destination.md",
+                "file": "Control Systems & Algorithms.md",
                 "collapseAll": false,
-                "extraContext": false,
+                "extraContext": true,
                 "sortOrder": "alphabetical",
                 "showSearch": false,
                 "searchQuery": "",
                 "backlinkCollapsed": false,
-                "unlinkedCollapsed": true
+                "unlinkedCollapsed": false
               }
             }
           },
@@ -102,7 +102,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Navigate To Destination.md",
+                "file": "Control Systems & Algorithms.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -125,7 +125,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Navigate To Destination.md"
+                "file": "Control Systems & Algorithms.md"
               }
             }
           }
@@ -133,8 +133,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -148,10 +147,13 @@
   },
   "active": "4068a4656e360bce",
   "lastOpenFiles": [
-    "Requirements.md",
+    "Sensors.md",
+    "Control Systems & Algorithms.md",
     "Sailing Design.md",
-    "Navigate To Destination.md",
+    "Design.md",
+    "Requirements.md",
     "Sea Drone Project Overview.md",
+    "Navigate to Destination.md",
     "Go to destination.md",
     "^on-demand-pickup-dropoff.md",
     "create a link.md",

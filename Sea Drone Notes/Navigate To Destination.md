@@ -1,5 +1,3 @@
-Back to [[Requirements]]
-
 To [[Sailing Design]]
 ##### More concrete requirements:
 * Navigation types:
