@@ -1,5 +1,6 @@
 Back to [[Requirements]]
 
+To [[Sailing Design]]
 ##### More concrete requirements:
 * Navigation types:
 	* Go to destination specified by GPS coordinates
@@ -10,18 +11,25 @@ Back to [[Requirements]]
 	* Travel of any non-trivial distance done in-ocean
 	* Letting currents take the drone
 	* Mostly unpowered travel
-* **Underwater travel (swimming)**
+	* Simplest control environment (none)
+* Underwater travel (swimming)
 	* Lesser efficiency of solar panels
 	* Loss of ability to sail?
 		* Could still have a sail.
 	* Craft could therefore dive
 		* Possibility of losing control while in negative or zero buoyancy state (permanent loss of control)
+	* More difficult control system
+		* Must be controlled autonomously
+	* Perhaps save this one for v2?
+	* Third simplest control environment (at least 4 DoF)
 * Sailing
 	* Travel of any non-trivial distance done in-ocean
 	* Floats in ocean always but is not always powered
+	* Second simplest control environment (3 DoF)
 * Flying
 	* Travel of most non-trivial distances done in-air
 	* Floats in ocean when not flying
+	* Most complex control environment
 
 ##### What is wrong with floating?
 In an emergency, immediate control of the position and trajectory of the craft is limited.
@@ -46,10 +54,10 @@ Why is **my gut-feeling preferred method of travel** sailing?
 
 | Issue                                                 | Sailing                                                                                | Flying                                                                                                                                                    |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Propulsion methods                                    | Underwater propeller<br>Sail                                                           | Propeller                                                                                                                                                 |
+| Propulsion methods                                    | Underwater propeller<br>Sail                                                           | Propeller<br>Wind to glide on                                                                                                                             |
 | Things that can be hit                                | Boats<br>Wildlife<br>People in water                                                   | Planes<br>Buildings<br>People                                                                                                                             |
-| Power demands                                         | Propeller - Low-High<br>Sail - None-Low                                                | Propeller - High (?)                                                                                                                                      |
-| Power sources                                         | Solar<br>Wind                                                                          | Solar                                                                                                                                                     |
+| Power demands                                         | Propeller - Low-High<br>Sail - None-Low                                                | Propeller - High (?)<br>Soaring - Low                                                                                                                     |
+| Power sources                                         | Solar<br>Wind                                                                          | Solar<br>Wind gradients                                                                                                                                   |
 | How is the craft suspended?                           | Buoyancy<br>Hydrofoil                                                                  | Buoyancy<br>Lift from wings                                                                                                                               |
 | Level of active control required                      | Lesser real time reaction to changes in wind direction + attitude + water turbulence   | Real time reaction to attitude + turbulence                                                                                                               |
 | Maintenance factors                                   | Salt water<br>Waves causing repeated stress                                            | Salt water (unless permanently flying)<br>Air stresses                                                                                                    |
@@ -76,7 +84,11 @@ Why is **my gut-feeling preferred method of travel** sailing?
 * Normal flight
 	* Does not have to fly the whole time
 	* Can touch down and lift off periodically as power is regenerated
-
+	* Could take advantage of wind gradients for dynamic soaring
+		* https://en.wikipedia.org/wiki/Albatross
+		* https://en.wikipedia.org/wiki/Dynamic_soaring
+		* Keep in mind that there are the "doldrums" at the equator and the albatross distribution map does not include the Atlantic.
+		* This sort of craft would have to be able to land and take off multiple times on the way to areas of sea that support dynamic soaring.
 
 Advantages of each method:
 
