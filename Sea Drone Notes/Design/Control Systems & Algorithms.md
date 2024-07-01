@@ -51,3 +51,7 @@ In the open ocean, the craft should freeze when it encounters a neighbor.
 *This allows for castaways to capture the drone and be rescued!*
 
 When close to shore (as during pick-up and drop-off) the craft should probably not freeze despite the greater likelihood of encountering a neighbor. Perhaps we could use a greater threshold of closeness to neighbor before freezing.
+###### Ideas without basis
+* Downloading a map of all islands and making a map of where the craft can go based on distance from land
+	* Say, >5mi from shore
+	* Using this for pathfinding as well
