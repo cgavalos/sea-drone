@@ -22,3 +22,4 @@ Sensors required to make these measurements:
 * GPS antenna
 * Wind sensor
 * Compass
+	* **Ensure that magnetic drive does not interfere with compass!!!**

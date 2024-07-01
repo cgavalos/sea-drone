@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Design/Communications.md",
+                "file": "Design/Sensors.md",
                 "mode": "source",
                 "source": false
               }
@@ -103,7 +103,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Design/Communications.md",
+                "file": "Design/Sensors.md",
                 "collapseAll": false,
                 "extraContext": true,
                 "sortOrder": "alphabetical",
@@ -120,7 +120,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Design/Communications.md",
+                "file": "Design/Sensors.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -143,7 +143,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Design/Communications.md"
+                "file": "Design/Sensors.md"
               }
             }
           }
@@ -166,8 +166,8 @@
   },
   "active": "f4b18f786930c65b",
   "lastOpenFiles": [
-    "Design/Electronics.md",
     "Design/Communications.md",
+    "Design/Electronics.md",
     "Design/Sensors.md",
     "Design/Mobility.md",
     "Requirements.md",
