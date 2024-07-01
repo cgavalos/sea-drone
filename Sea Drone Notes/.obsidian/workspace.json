@@ -4,6 +4,24 @@
     "type": "split",
     "children": [
       {
+        "id": "5cffb6af6ff0d5fa",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "f4b18f786930c65b",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Design/Communications.md",
+                "mode": "source",
+                "source": false
+              }
+            }
+          }
+        ]
+      },
+      {
         "id": "c5b142627f5906e6",
         "type": "tabs",
         "children": [
@@ -13,7 +31,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Design/Communications.md",
+                "file": "Requirements.md",
                 "mode": "source",
                 "source": false
               }
@@ -133,7 +151,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -145,16 +164,16 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "4068a4656e360bce",
+  "active": "f4b18f786930c65b",
   "lastOpenFiles": [
-    "Project Overview.md",
-    "Design/Control Systems & Algorithms.md",
+    "Design/Electronics.md",
     "Design/Communications.md",
     "Design/Sensors.md",
-    "Design/Electronics.md",
     "Design/Mobility.md",
-    "Design/Design Overview.md",
     "Requirements.md",
+    "Design/Design Overview.md",
+    "Design/Control Systems & Algorithms.md",
+    "Project Overview.md",
     "Navigate to Destination.md",
     "Requirements/Navigate to Destination.md",
     "Requirements/Measurements.md",

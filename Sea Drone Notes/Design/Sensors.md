@@ -8,6 +8,12 @@ Measurements in rough order of importance:
 	* Important for maintaining control with rudder
 * Wind speed?
 
+Should we have sensors for diagnosing failures?
+For example, moisture and temperature sensors.
+Moisture inside the hull is only relevant when a failure has already occurred.
+A temperature+moisture sensor is around $8-$15.
+It may be useful for testing seal before departure!
+
 Derived measurements:
 * Velocity of water current estimation from repeated GPS and STW measurements
 
