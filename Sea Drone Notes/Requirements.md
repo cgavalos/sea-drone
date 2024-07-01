@@ -1,7 +1,7 @@
+
 Colloquial requirements:
 * Go somewhere ^go-somewhere
 	* The whole point is to go where I can't
-	* [[Navigate to Destination]]
 * Take pictures ^take-measurements
 	* I want to experience what happened there in great detail eventually
 * Let me know what's happening regularly ^self-report-status
@@ -14,6 +14,11 @@ Colloquial requirements:
 * It should be cheap and replaceable ^cost-replacement
 
 More concrete requirements:
+* [[#^go-somewhere]]
+	* If possible, it should be able to go to the other side of the planet ^other-side-of-planet
+	* Go to destination specified by GPS coordinates ^exact-gps-location
+	* Travel along heading
+	* Travel along path
 * [[#^take-measurements]]
 	* Measurement types:
 		* Pictures

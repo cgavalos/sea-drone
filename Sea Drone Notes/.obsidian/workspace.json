@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Control Systems & Algorithms.md",
+                "file": "Design/Mobility.md",
                 "mode": "source",
                 "source": false
               }
@@ -85,7 +85,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Control Systems & Algorithms.md",
+                "file": "Design/Mobility.md",
                 "collapseAll": false,
                 "extraContext": true,
                 "sortOrder": "alphabetical",
@@ -102,7 +102,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Control Systems & Algorithms.md",
+                "file": "Design/Mobility.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -125,7 +125,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Control Systems & Algorithms.md"
+                "file": "Design/Mobility.md"
               }
             }
           }
@@ -147,13 +147,19 @@
   },
   "active": "4068a4656e360bce",
   "lastOpenFiles": [
-    "Sensors.md",
-    "Control Systems & Algorithms.md",
-    "Sailing Design.md",
-    "Design.md",
     "Requirements.md",
-    "Sea Drone Project Overview.md",
+    "Design/Mobility.md",
+    "Project Overview.md",
+    "Design/Sensors.md",
+    "Design/Electronics.md",
+    "Design/Design Overview.md",
+    "Design/Control Systems & Algorithms.md",
+    "Design/Communications.md",
     "Navigate to Destination.md",
+    "Requirements/Navigate to Destination.md",
+    "Requirements/Measurements.md",
+    "Requirements",
+    "Design",
     "Go to destination.md",
     "^on-demand-pickup-dropoff.md",
     "create a link.md",

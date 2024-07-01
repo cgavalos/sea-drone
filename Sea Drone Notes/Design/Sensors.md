@@ -1,8 +1,9 @@
+
 Measurements in rough order of importance:
-* Image/Video, see [[Requirements]]
-* Location, see [[Requirements]]
-* Wind direction relative to keel, see [[Sailing Design]]
-* Heading relative to some fixed direction, see [[Navigate to Destination]]
+* Image/Video, see [[Requirements#^take-measurements]]
+* Location, see [[Requirements#^exact-gps-location]]
+* Wind direction relative to keel, see [[Mobility]]
+* Heading relative to some fixed direction, see [[Mobility]]
 * Speed through water (STW)
 	* Important for maintaining control with rudder
 * Wind speed?
