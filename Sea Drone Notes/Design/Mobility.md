@@ -177,6 +177,9 @@ The NACA 0012 airfoil (for example) has a max thickness of 12% of chord at the 3
 For a chord length of 16.7in, the max thickness will be 2.004in.
 Thus, the wing can be printed in segments and slid onto a PVC (or metal) pipe used to actuate it.
 We can use [PETG or ASA](https://www.quora.com/What-3D-printing-filament-is-saltwater-safe) filament to manufacture the airfoil as it's water and (for ASA) UV resistant.
+
+###### What about the rudder?
+[We can use the same airfoil for the rudder too!](https://www.boatdesign.net/threads/naca-airfoil.46426/#:~:text=NACA%200012%2D0018%20is%20often,at%20small%20angle%20of%20attack)
 ###### How are moving components driven?
 * [Magnetic coupling](https://en.wikipedia.org/wiki/Magnetic_coupling)
 	* Can operate through a hull
