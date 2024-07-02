@@ -34,6 +34,7 @@ Radio design:
 * Shortwave
 	* [Olivia MFSK](https://en.wikipedia.org/wiki/Olivia_MFSK)
 		* Known to have worked between Europe and Australia (~14,000km)
+		* Works by sending 7-bit ASCII characters
 * Quarter-wave antenna using electric shortening
 	* [Electrically short antennas](https://en.wikipedia.org/wiki/Electrical_length#Electrical_lengthening_and_shortening)
 	* [Radiation pattern](https://en.wikipedia.org/wiki/Monopole_antenna#Radiation_pattern)
@@ -99,11 +100,14 @@ struct message {
 ###### Requirements for messages sent:
 
 * Message can only be read by operator
-	* Message must be encrypted
-* Message cannot be tampered with by adversaries
-	* Message must include some sort of error detection (hashes or otherwise)
-* Message is guaranteed to have come from drone
-	* Drone can sign the message with its private key
-	* Operator and drone will exchange public keys before departure
+	* Known as privacy
+* Message cannot be tampered with by adversaries + message is guaranteed to have come from drone
+	* Known as authenticity
 * Immune to replay attacks
-	* Including time in the message renders replays irrelevant (or even good!)
+
+To meet these requirements, we can:
+* Use [Authenticated Encryption (AE)](https://en.wikipedia.org/wiki/Authenticated_encryption#See_also)
+* Include time in the message (avoid replays)
+	* Repeating a status update with the same time is just fine!
+
+Looking at [TLS 1.3](https://en.wikipedia.org/wiki/Transport_Layer_Security#Data_integrity) we find that AES GCM (and CCM) is secure for this purpose.

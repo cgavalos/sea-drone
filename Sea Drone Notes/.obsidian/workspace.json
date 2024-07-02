@@ -20,24 +20,6 @@
             }
           }
         ]
-      },
-      {
-        "id": "c5b142627f5906e6",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "4068a4656e360bce",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Requirements.md",
-                "mode": "source",
-                "source": false
-              }
-            }
-          }
-        ]
       }
     ],
     "direction": "vertical"
@@ -87,7 +69,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "2b931dbfcc314e73",
