@@ -49,7 +49,7 @@ Radio design:
 	* We should not use more air time than is necessary
 	* We cannot know which bands will be in use without monitoring the organization band and understanding whatever language is used there.
 		* In the event that we trample someone else's communication, 
-	* Olivia transfer rate is 150 characters per minute (1050 bits per minute)
+	* Olivia transfer rate is 150 characters per minute (1050 bits per minute, 17.5 bps)
 		* Any long message is out of the question as it is more likely to disturb other operators
 
 **Algorithms:**
@@ -77,3 +77,33 @@ Radio design:
 	* Celsius: -2 - 100
 	* Can be stored in 7 bits
 * Moisture (percent) in 7 bits too
+
+**Time:**
+* Unix time
+* Unsigned 32-bit time since unix epoch
+	* Works until 2106
+
+**Simple message layout:**
+
+```c
+struct message {
+	float latitude;
+	float longitude;
+	uint8_t temperature;
+	uint8_t moisture;
+	uint32_t time;
+}
+// sizeof(struct message) = 14 bytes / 112 bits
+```
+
+###### Requirements for messages sent:
+
+* Message can only be read by operator
+	* Message must be encrypted
+* Message cannot be tampered with by adversaries
+	* Message must include some sort of error detection (hashes or otherwise)
+* Message is guaranteed to have come from drone
+	* Drone can sign the message with its private key
+	* Operator and drone will exchange public keys before departure
+* Immune to replay attacks
+	* Including time in the message renders replays irrelevant (or even good!)
