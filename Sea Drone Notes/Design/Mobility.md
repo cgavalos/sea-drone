@@ -180,6 +180,8 @@ We can use [PETG or ASA](https://www.quora.com/What-3D-printing-filament-is-salt
 
 ###### What about the rudder?
 [We can use the same airfoil for the rudder too!](https://www.boatdesign.net/threads/naca-airfoil.46426/#:~:text=NACA%200012%2D0018%20is%20often,at%20small%20angle%20of%20attack)
+###### What about a daggerboard?
+For active righting of the craft this seems crucial as we may have eventual stability from the center of gravity but nothing strong enough to counter the lift from the sail.
 ###### How are moving components driven?
 * [Magnetic coupling](https://en.wikipedia.org/wiki/Magnetic_coupling)
 	* Can operate through a hull
