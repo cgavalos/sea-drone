@@ -89,7 +89,6 @@ Advantages of each method:
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Lesser control burden<br>Lower value impact targets<br>Simpler design requirements<br>Lower active power demands<br>Cheaper structural materials<br>Smaller required craft size<br>Fewer moving parts | Faster speed<br>Higher POV possible<br>Independence from ocean currents<br>Potentially lower exposure to salt water |
 #### Sailing
-
 Properties:
 * Hull
 	* Should be rugged and strong
@@ -132,7 +131,6 @@ Properties:
 		* May require different drive
 
 ###### Sail design
-
 Sample airfoil ([NACA 0012](http://airfoiltools.com/airfoil/details?airfoil=n0012-il))
 Catalogue of wind speeds [here](https://www.weather.gov/media/pqr/beaufort/beaufort.pdf)
 
@@ -163,16 +161,26 @@ print('lift', lift * newton_to_pound_force, 'lbf')
 # lift 4.258389712500001 lbf
 ```
 
+Reference:
+* https://en.wikipedia.org/wiki/Lift_coefficient
+* https://en.wikipedia.org/wiki/Reynolds_number
+* https://aviation.stackexchange.com/questions/20798/are-naca-airfoils-used-in-modern-aircraft-design/20832#20832
+* https://aviation.stackexchange.com/questions/34607/how-do-i-choose-the-correct-naca-airfoil-for-my-requirements
+
 Something needs to hold the sail
 * Depending on airfoil size, we could use PVC as the quarter chord
 * Need to find some way of actuating a PVC pipe
 
-**How are moving components driven?**
-
+###### Sail manufacturing
+A Creality CR-10 3D printer has a platter of size 300mm x 300mm yielding a 16.7in diagonal measurement.
+The NACA 0012 airfoil (for example) has a max thickness of 12% of chord at the 30% chord point.
+For a chord length of 16.7in, the max thickness will be 2.004in.
+Thus, the wing can be printed in segments and slid onto a PVC (or metal) pipe used to actuate it.
+We can use [PETG or ASA](https://www.quora.com/What-3D-printing-filament-is-saltwater-safe) filament to manufacture the airfoil as it's water and (for ASA) UV resistant.
+###### How are moving components driven?
 * [Magnetic coupling](https://en.wikipedia.org/wiki/Magnetic_coupling)
 	* Can operate through a hull
 	* No complex/leaky seal required
 	* Allows for traumatic external torques to be dissipated
 * Directly
 	* Requires a seal between the outside water and the motor
-
