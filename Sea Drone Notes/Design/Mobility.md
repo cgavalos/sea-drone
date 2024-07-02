@@ -131,6 +131,42 @@ Properties:
 	* Moving fin
 		* May require different drive
 
+###### Sail design
+
+Sample airfoil ([NACA 0012](http://airfoiltools.com/airfoil/details?airfoil=n0012-il))
+Catalogue of wind speeds [here](https://www.weather.gov/media/pqr/beaufort/beaufort.pdf)
+
+```python
+air_density = 1.225  
+knot_to_mps = 0.51  
+air_speed = 15 * knot_to_mps  
+in_to_meter = 0.025  
+ft_to_meter = 12 * in_to_meter  
+dynamic_viscosity = 18.03e-6  
+  
+# Length of chord of airfoil  
+chord = 24 * in_to_meter  
+span = 3 * ft_to_meter  
+  
+re = air_density * air_speed * chord / dynamic_viscosity  
+print('re', re)  
+# re 176927.31277533047
+  
+q = 1 / 2 * air_density * air_speed ** 2  
+S = chord * span  
+  
+CL = 1  
+  
+lift = CL * q * S  
+newton_to_pound_force = 0.22  
+print('lift', lift * newton_to_pound_force, 'lbf')
+# lift 4.258389712500001 lbf
+```
+
+Something needs to hold the sail
+* Depending on airfoil size, we could use PVC as the quarter chord
+* Need to find some way of actuating a PVC pipe
+
 **How are moving components driven?**
 
 * [Magnetic coupling](https://en.wikipedia.org/wiki/Magnetic_coupling)
