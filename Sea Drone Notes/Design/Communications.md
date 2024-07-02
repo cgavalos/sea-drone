@@ -2,7 +2,7 @@
 At what distance must the operator be able to communicate with the drone?
 12,450 mi or 20000km, see [[Requirements#^other-side-of-planet]]
 
-What methods of communication are available at this distance?
+**What methods of communication are available at this distance?**
 
 | Method             | Pros                                                                                           | Cons                                                                                                         |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -30,7 +30,7 @@ This craft must be able to operate in the open ocean and must allow the operator
 Required communication methods:
 * Radio
 
-Radio design:
+**Radio design:**
 * Shortwave
 	* [Olivia MFSK](https://en.wikipedia.org/wiki/Olivia_MFSK)
 		* Known to have worked between Europe and Australia (~14,000km)
@@ -52,6 +52,8 @@ Radio design:
 		* In the event that we trample someone else's communication, 
 	* Olivia transfer rate is 150 characters per minute (1050 bits per minute, 17.5 bps)
 		* Any long message is out of the question as it is more likely to disturb other operators
+* Shortwave propagation depends on time of day, season, solar conditions, etc.
+	* The craft won't know if the operator can hear it
 
 **Algorithms:**
 * Frequency hopping (hourly)
@@ -98,7 +100,6 @@ struct message {
 ```
 
 ###### Requirements for messages sent:
-
 * Message can only be read by operator
 	* Known as privacy
 * Message cannot be tampered with by adversaries + message is guaranteed to have come from drone
