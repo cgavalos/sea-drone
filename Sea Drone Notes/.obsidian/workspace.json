@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Design/Mobility.md",
+                "file": "Design/Electronics.md",
                 "mode": "source",
                 "source": false
               }
@@ -69,8 +69,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "right": {
     "id": "2b931dbfcc314e73",
@@ -86,7 +85,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Design/Mobility.md",
+                "file": "Design/Electronics.md",
                 "collapseAll": false,
                 "extraContext": true,
                 "sortOrder": "alphabetical",
@@ -103,7 +102,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Design/Mobility.md",
+                "file": "Design/Electronics.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -126,7 +125,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Design/Mobility.md"
+                "file": "Design/Electronics.md"
               }
             }
           }
@@ -149,12 +148,12 @@
   },
   "active": "f4b18f786930c65b",
   "lastOpenFiles": [
-    "Design/Communications.md",
-    "Design/Mobility.md",
     "Design/Sensors.md",
+    "Design/Electronics.md",
+    "Design/Mobility.md",
+    "Design/Communications.md",
     "Project Overview.md",
     "Requirements.md",
-    "Design/Electronics.md",
     "Design/Design Overview.md",
     "Design/Control Systems & Algorithms.md",
     "Navigate to Destination.md",
