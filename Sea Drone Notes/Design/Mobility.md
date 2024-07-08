@@ -130,6 +130,15 @@ Properties:
 	* Moving fin
 		* May require different drive
 
+**Hull design**
+* 6" PVC appears to be a sweet spot for $/ft and volume
+* Clean-out adapter + plug on back end
+	* Watertight seal + easy open/close
+	* Adapter has an ID of 6" allowing internals to slide in and out for easy iteration
+* Tee-joints for affixing rudder, sail, and daggerboard
+* Flat end caps for coupling motor to sail
+	* Some sort of adapter needed to force a rotational constraint on the shafts
+* End cap on front
 ###### Sail design
 Sample airfoil ([NACA 0012](http://airfoiltools.com/airfoil/details?airfoil=n0012-il))
 Catalogue of wind speeds [here](https://www.weather.gov/media/pqr/beaufort/beaufort.pdf)

@@ -44,7 +44,7 @@ Required communication methods:
 
 **Limitations:**
 * Shortwave bands are in high demand and short supply.
-	* "Since Olivia signals can be decoded even when received signals are extremely weak, ([signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio "Signal-to-noise ratio") of −14 [dB](https://en.wikipedia.org/wiki/Decibel "Decibel")),[[1]](https://en.wikipedia.org/wiki/Olivia_MFSK#cite_note-olylink-1) signals strong enough to be decoded are sometimes below the [noise floor](https://en.wikipedia.org/wiki/Noise_floor "Noise floor") and therefore impossible to search for manually." from Wikipedia
+	* "Since Olivia signals can be decoded even when received signals are extremely weak, ([signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio "Signal-to-noise ratio") of −14 [dB](https://en.wikipedia.org/wiki/Decibel "Decibel")), signals strong enough to be decoded are sometimes below the [noise floor](https://en.wikipedia.org/wiki/Noise_floor "Noise floor") and therefore impossible to search for manually." from Wikipedia
 	* We must be a kind user of the shared airspace to avoid attention
 	* We should not consume the same band at the same time all the time
 	* We should not use more air time than is necessary
