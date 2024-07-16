@@ -28,3 +28,6 @@ Battery bank wired in parallel with buck-boost converter
 buck converter takes battery/charge voltage down to usable 5V for compute module
 
 boost converter takes battery/charge voltage to 24V for stepper motors
+
+**Battery bank can be made of LiFePO4 cells to fit within Size 4 PVC pipe** [example](https://www.amazon.com/Henreepow-18500-Rechargeable-Phosphate-Flashlight/dp/B0CBV8258H/ref=sr_1_6?keywords=LiFePO4%2Bbattery%2B3.2v) ^battery-size-no-issue
+Cells are 0.7in diameter by 1.97in length so can easily fit in any reasonable hull.

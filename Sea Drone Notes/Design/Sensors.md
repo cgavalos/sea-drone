@@ -7,6 +7,7 @@ Measurements in rough order of importance:
 * Speed through water (STW)
 	* Important for maintaining control with rudder
 * Wind speed?
+* Audio?
 
 Should we have sensors for diagnosing failures?
 For example, moisture and temperature sensors.
@@ -23,3 +24,8 @@ Sensors required to make these measurements:
 * Wind sensor
 * Compass
 	* **Ensure that magnetic drive does not interfere with compass!!!**
+
+**Ideas without basis:**
+* Delta compression (video compression, if applicable) of images taken
+* Add microphone for audio
+* 360 degree camera?

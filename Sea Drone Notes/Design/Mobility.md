@@ -198,3 +198,13 @@ For active righting of the craft this seems crucial as we may have eventual stab
 	* Allows for traumatic external torques to be dissipated
 * Directly
 	* Requires a seal between the outside water and the motor
+
+**Ideas without basis:**
+* Camera calibration of sail, rudder, and daggerboard
+	* Clear ports above and below water for cameras
+* Go/no-go texture of earth based on distance from shore, latitude, and depth of water
+	* Simple graph algorithms can be used to plot courses that don't hit land
+* Keel attached to hull by pipe clamps
+* Rudder as propulsion
+* Hull doesn't need to be 6" anymore to fit normal NERMAK battery
+	* See [[Electronics#^battery-size-no-issue]]
