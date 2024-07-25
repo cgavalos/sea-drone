@@ -31,3 +31,8 @@ boost converter takes battery/charge voltage to 24V for stepper motors
 
 **Battery bank can be made of LiFePO4 cells to fit within Size 4 PVC pipe** [example](https://www.amazon.com/Henreepow-18500-Rechargeable-Phosphate-Flashlight/dp/B0CBV8258H/ref=sr_1_6?keywords=LiFePO4%2Bbattery%2B3.2v) ^battery-size-no-issue
 Cells are 0.7in diameter by 1.97in length so can easily fit in any reasonable hull.
+
+**Motor**
+Stepper motors consume ([max](https://forum.pololu.com/t/amps-consumed-by-stepper-to-maintain-position-under-load/5540)) power when idle (1-2A typical)
+[Worm gearing](https://forum.pololu.com/t/amps-consumed-by-stepper-to-maintain-position-under-load/5540/2) may help with avoiding back-drive and minimizing power usage
+As an example, [this type of motor](https://www.amazon.com/Bringsmart-Turbine-Electric-Self-locking-JGY-370/dp/B07FD98N8J/ref=sr_1_4?keywords=Worm%2BGear%2BMotor&th=1) could work but due to size would have to be put in the main column of the hull.
