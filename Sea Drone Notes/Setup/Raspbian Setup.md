@@ -2,15 +2,19 @@
 Install Raspbian 64-bit lite
 Use raspberry pi imager for simpler setup
 Passwords are in database
+###### Set up Wireless AP
 
-Needed packages:
-* podman?
+Plug in wireless dongle
+
+Install needed packages:
+* git
 * haveged
 * hostapd
-* vim
 
 Needed software:
 * https://github.com/garywill/linux-router
+
+Move the script to `/usr/local/bin` with `sudo mv ~/linux-router/lnxrouter /usr/local/bin/lnxrouter`
 
 Add the line to the crontab with `sudo crontab -e`
 
