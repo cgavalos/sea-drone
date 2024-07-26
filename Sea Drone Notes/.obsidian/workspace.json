@@ -18,8 +18,21 @@
                 "source": false
               }
             }
+          },
+          {
+            "id": "8c83bc047e7b9fe0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Setup/Raspbian Setup.md",
+                "mode": "source",
+                "source": false
+              }
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -85,7 +98,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Design/Watertight Hull.md",
+                "file": "Setup/Raspbian Setup.md",
                 "collapseAll": false,
                 "extraContext": true,
                 "sortOrder": "alphabetical",
@@ -102,7 +115,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Design/Watertight Hull.md",
+                "file": "Setup/Raspbian Setup.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -125,7 +138,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Design/Watertight Hull.md"
+                "file": "Setup/Raspbian Setup.md"
               }
             }
           }
@@ -146,10 +159,12 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "f4b18f786930c65b",
+  "active": "8c83bc047e7b9fe0",
   "lastOpenFiles": [
-    "Design/Mobility.md",
     "Design/Watertight Hull.md",
+    "Setup/Raspbian Setup.md",
+    "Setup",
+    "Design/Mobility.md",
     "Design/Electronics.md",
     "Design/Sensors.md",
     "Design/Communications.md",
