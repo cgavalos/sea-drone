@@ -32,6 +32,18 @@ boost converter takes battery/charge voltage to 24V for stepper motors
 **Battery bank can be made of LiFePO4 cells to fit within Size 4 PVC pipe** [example](https://www.amazon.com/Henreepow-18500-Rechargeable-Phosphate-Flashlight/dp/B0CBV8258H/ref=sr_1_6?keywords=LiFePO4%2Bbattery%2B3.2v) ^battery-size-no-issue
 Cells are 0.7in diameter by 1.97in length so can easily fit in any reasonable hull.
 
+**Power Budget:**
+Common cells on amazon are in the range of:
+* 0.5V, 400mA, 2"x0.75", meaning 0.133W/in^2 
+* For a hull of diameter 4", we can expect a maximum power of 0.532W/in of clear hull length
+* If we allow for two feet of solar panels, we can expect a maximum power of 12.768W (more often less)
+* Motors may be the main consumers of power, common powers are 0.5A at 12V (6W)
+	* Motors should not be consuming this much at all times as they resist back-driving
+* Compute (Raspberry Pi) can consume 9W at max but this should be infrequent
+
+Batteries should be able to supply any power necessary for a limited time
+We can put the craft in low-power mode while it charges back up periodically depending on level
+
 **Motor**
 Stepper motors consume ([max](https://forum.pololu.com/t/amps-consumed-by-stepper-to-maintain-position-under-load/5540)) power when idle (1-2A typical)
 [Worm gearing](https://forum.pololu.com/t/amps-consumed-by-stepper-to-maintain-position-under-load/5540/2) may help with avoiding back-drive and minimizing power usage
