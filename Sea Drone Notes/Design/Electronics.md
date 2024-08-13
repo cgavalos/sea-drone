@@ -35,8 +35,11 @@ Cells are 0.7in diameter by 1.97in length so can easily fit in any reasonable hu
 **Power Budget:**
 Common cells on amazon are in the range of:
 * 0.5V, 400mA, 2"x0.75", meaning 0.133W/in^2 
+	* Alternatively, 2V, 160mA, 2"x2", meaning 0.08W/in ^ 2
 * For a hull of diameter 4", we can expect a maximum power of 0.532W/in of clear hull length
 * If we allow for two feet of solar panels, we can expect a maximum power of 12.768W (more often less)
+	* It's looking like we'll have 28" of length for solar panels (3' total clear length - 2" fitting length * 4 fittings)
+		* Fittings are rudder tee, dagger tee, sail tee, and cap
 * Motors may be the main consumers of power, common powers are 0.5A at 12V (6W)
 	* Motors should not be consuming this much at all times as they resist back-driving
 * Compute (Raspberry Pi) can consume 9W at max but this should be infrequent
