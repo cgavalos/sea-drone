@@ -1,3 +1,4 @@
 *.fft
 *.log
 *.raw
+__pycache__
