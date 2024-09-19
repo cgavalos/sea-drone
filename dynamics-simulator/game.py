@@ -1,0 +1,422 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import pygame
+from pygame import Vector2
+from scipy.integrate import solve_ivp
+
+from air import density as air_density, dynamic_viscosity as air_dynamic_viscosity
+from airfoils.naca0012 import c_l, c_d, c_m_c_4
+from seawater import density as water_density, dynamic_viscosity as water_dynamic_viscosity
+
+
+def rad(radians):
+    return radians * 180 / np.pi  # deg
+
+
+def deg(degrees):
+    return degrees * np.pi / 180  # rad
+
+
+def ft(feet):
+    return 0.3048 * feet  # m
+
+
+def inch(inches):
+    return ft(inches / 12)
+
+
+def loop(angle):
+    mangle = np.fmod(angle, 2 * np.pi)
+    first = mangle > np.pi
+    second = mangle < -np.pi
+    return np.select([first, second, np.logical_and(np.logical_not(first), np.logical_not(second))],
+                     [-2 * np.pi + mangle, 2 * np.pi + mangle, mangle])
+
+
+def fluid_direction(heading):
+    return np.array([-np.cos(heading), -np.sin(heading)])
+
+
+def craft_direction(heading):
+    return np.array([np.cos(heading), np.sin(heading)])
+
+
+def calculate_net_force_moment(fluid_velocity, fluid_density, fluid_dynamic_viscosity, foil_velocity, foil_chord,
+                               foil_span, foil_heading):
+    relative_wind = fluid_velocity - foil_velocity
+    relative_wind_speed = np.linalg.norm(relative_wind)
+    relative_wind_direction = np.atan2(-relative_wind[1], -relative_wind[0])
+    fluid_dynamic_pressure = 1 / 2 * fluid_density * relative_wind_speed ** 2
+
+    sail_re = fluid_density * relative_wind_speed * foil_chord / fluid_dynamic_viscosity
+    sail_direction = foil_heading
+    sail_aoa = loop(sail_direction - relative_wind_direction)
+    sail_sign = np.sign(sail_aoa)  # positive for CW, negative for CCW
+    sail_aoa_degrees = rad(np.abs(sail_aoa))
+
+    sail_c_l = c_l(sail_aoa_degrees, sail_re)[0]
+    sail_c_d = c_d(sail_aoa_degrees, sail_re)[0]
+    sail_c_m = c_m_c_4(sail_aoa_degrees, sail_re)[0]
+
+    sail_lift = sail_c_l * fluid_dynamic_pressure * foil_chord * foil_span
+    sail_drag = sail_c_d * fluid_dynamic_pressure * foil_chord * foil_span
+    sail_moment = sail_c_m * fluid_dynamic_pressure * foil_chord * foil_span * foil_chord
+
+    direction_of_drag = fluid_direction(relative_wind_direction)
+    direction_of_positive_lift = np.array(
+        [-np.sin(relative_wind_direction), np.cos(relative_wind_direction)]) * sail_sign
+
+    return direction_of_drag * sail_drag + direction_of_positive_lift * sail_lift, sail_moment[0] * sail_sign
+
+
+def along_keel_force(wind_angle, foil_angle, re):
+    """Returns the coefficient of force along the keel.
+
+    Positive implies force in the forward direction of the keel, negative the reverse.
+
+    Keel force = C_K * q * S
+
+    wind_angle and foil_angle are both with respect to the keel where 0 is in the forward direction of the keel.
+    """
+    proper_wind_angle = np.reshape(wind_angle, (-1))
+    d1 = proper_wind_angle.shape[0]
+    proper_foil_angle = np.reshape(foil_angle, (-1))
+    d2 = proper_foil_angle.shape[0]
+    proper_re = np.reshape(re, (-1))
+    d3 = proper_re.shape[0]
+    alpha_deg = rad(loop((proper_foil_angle[np.newaxis, :] - proper_wind_angle[:, np.newaxis]).reshape(-1)))
+    alpha_deg_abs = np.abs(alpha_deg)
+    sign = np.where(alpha_deg < 0, -1, 1)
+    signed_c_l = c_l(alpha_deg_abs, proper_re) * -sign[:, np.newaxis]
+    l = signed_c_l.reshape((d1, d2, d3)) * np.sin(proper_wind_angle)[:, np.newaxis, np.newaxis]
+    d = c_d(alpha_deg_abs, proper_re).reshape((d1, d2, d3)) * -np.cos(proper_wind_angle)[:, np.newaxis, np.newaxis]
+    return l + d
+
+
+def _test_along_keel_force():
+    # broadcast test
+    vals = [along_keel_force(1, 3, 20000), along_keel_force(1, 3, 600000), along_keel_force(1, 4, 20000),
+            along_keel_force(1, 4, 600000), along_keel_force(2, 3, 20000), along_keel_force(2, 3, 600000),
+            along_keel_force(2, 4, 20000), along_keel_force(2, 4, 600000)]
+    res = np.reshape(vals, (2, 2, 2))
+    other = along_keel_force([1, 2], [3, 4], [20000, 600000])
+    assert np.all(res == other)
+
+    # correct dimension broadcast
+    along_keel_force([1, 2], [1, 2, 3], [1, 2, 3, 4, 5])
+
+
+def min_max_keel_force(wind_angle, re):
+    f = np.linspace(-np.pi, np.pi, 360)
+    c_k = np.array([along_keel_force(wind_angle, fv, re) for fv in f])
+    return np.array([np.min(c_k), np.max(c_k)])
+
+
+def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sail_chord, sail_span, daggerboard_chord,
+                   daggerboard_span, rudder_chord, rudder_span, craft_mass, craft_i, craft_length, desired_bearing,
+                   desired_thrust, sail_table):
+    def derivative(_, y):
+        px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw = y
+
+        wind_velocity = fluid_direction(wind_direction) * wind_speed
+        water_velocity = fluid_direction(water_direction) * water_speed
+        craft_velocity = np.array([vx, vy])
+
+        sail_heading = bearing + sail_yaw
+        sail_force, sail_moment = calculate_net_force_moment(wind_velocity, air_density, air_dynamic_viscosity,
+                                                             craft_velocity, sail_chord, sail_span, sail_heading)
+
+        daggerboard_heading = bearing + daggerboard_yaw
+        daggerboard_force, daggerboard_moment = calculate_net_force_moment(water_velocity, water_density,
+                                                                           water_dynamic_viscosity, craft_velocity,
+                                                                           daggerboard_chord, daggerboard_span,
+                                                                           daggerboard_heading)
+
+        rudder_heading = bearing + rudder_yaw
+        rotation = np.array([0, 0, angular_velocity])
+        craft_forward = craft_direction(bearing)
+        rudder_relative_position = -craft_forward * craft_length / 2
+        rudder_3d_relative = np.array([rudder_relative_position[0], rudder_relative_position[1], 0])
+        rudder_motion = np.cross(rotation, rudder_3d_relative)[:2]
+        rudder_velocity = craft_velocity + rudder_motion
+        rudder_force, rudder_moment = calculate_net_force_moment(water_velocity, water_density, water_dynamic_viscosity,
+                                                                 rudder_velocity, rudder_chord, rudder_span,
+                                                                 rudder_heading)
+
+        F = sail_force + daggerboard_force + rudder_force
+        ax, ay = F / craft_mass
+
+        # rotation_drag = -angular_velocity * 0.50 * 0
+
+        rudder_result_moment = np.cross(np.array([rudder_force[0], rudder_force[1], 0]),
+                                        -np.array([rudder_relative_position[0], rudder_relative_position[1], 0]))
+
+        T = sail_moment + daggerboard_moment + rudder_moment + rudder_result_moment[2]  # + rotation_drag
+        alpha = T / craft_i
+
+        max_sail_rotation = 6 * 2 * np.pi / 60
+
+        relative_wind_velocity = wind_velocity - craft_velocity
+        relative_wind_direction = np.atan2(-relative_wind_velocity[1], -relative_wind_velocity[0])
+        wind_angle = loop(relative_wind_direction - bearing)
+        sail_min, sail_max = sail_table[int(np.round(rad(wind_angle)))]
+
+        if desired_thrust > 0:
+            # max ahead
+            sail_set_point = deg(sail_max)
+        elif desired_thrust == 0:
+            # zero thrust
+            sail_set_point = relative_wind_direction - bearing
+        else:
+            # max astern
+            sail_set_point = deg(sail_min)
+
+        # todo Fix foil velocities to take the shortest path between two angles. -170 to 170 should take only 20 degrees
+
+        sail_velocity = np.clip(10 * angle_distance(sail_yaw, sail_set_point), -max_sail_rotation, max_sail_rotation)
+
+        reversed_control = False
+        daggerboard_velocity = 0
+
+        bearing_error = loop(bearing - desired_bearing)
+        max_rudder_deflection = deg(12)
+        rudder_setpoint = np.clip(bearing_error * 10, -max_rudder_deflection, max_rudder_deflection)
+
+        if reversed_control:
+            rudder_setpoint *= -1
+
+        rudder_velocity = np.clip(10 * (rudder_setpoint - rudder_yaw), -max_sail_rotation, max_sail_rotation)
+
+        return np.array([vx, vy, ax, ay, angular_velocity, alpha, sail_velocity, daggerboard_velocity, rudder_velocity])
+
+    return derivative
+
+
+def angle_distance(a1, a2):
+    """Returns the number of degrees needed to reach a2 from a1. Positive is clockwise, negative counter-clockwise."""
+    return loop(a2 - a1)
+
+
+def make_sail_set_point_table(re):
+    all_angles = np.array(list(range(-180, 181, 1)))
+    n = len(all_angles)
+    table = dict()
+
+    last_max_angle = -90
+    last_min_angle = -180
+
+    c_ks = along_keel_force(deg(all_angles), deg(all_angles), re).reshape(n, n)
+
+    for i in range(n):
+        c_k = c_ks[i, :]
+        wind_angle = all_angles[i]
+
+        angle_threshold = 5 / 180  # deg
+        actual_angle_distance = rad(angle_distance(deg(all_angles), deg(last_max_angle))) / 180
+        angle_distance_clipped = np.where(np.abs(actual_angle_distance) < angle_threshold, 0, actual_angle_distance)
+        adjustment = (1 - 0.5 * angle_distance_clipped ** 2).reshape(-1)
+        last_max_angle = all_angles[np.argmax(c_k * adjustment)]
+
+        actual_angle_distance = rad(angle_distance(deg(all_angles), deg(last_min_angle))) / 180
+        angle_distance_clipped = np.where(np.abs(actual_angle_distance) < angle_threshold, 0, actual_angle_distance)
+        adjustment = (1 - 0.70 * angle_distance_clipped ** 2).reshape(-1)
+        last_min_angle = all_angles[np.argmax(-c_k * adjustment)]
+
+        # plt.plot(all_angles, - c_k, all_angles, - c_k * adjustment, all_angles, adjustment)
+        # plt.axvline(last_min_angle)
+        # plt.legend(['Original', 'Adjusted'])
+        # plt.show()
+
+        table[wind_angle] = (last_min_angle, last_max_angle)
+
+    return table
+
+
+def forward(heading):
+    return pygame.Vector2(np.sin(heading), -np.cos(heading))
+
+
+def main():
+    _test_along_keel_force()
+
+    # Craft properties
+    craft_mass = 6.1  # kg
+    craft_length = ft(3)  # m
+    craft_i = 1 / 12 * craft_mass * craft_length ** 2
+    # Airfoils
+    # Sail
+    sail_span = ft(6)
+    sail_chord = ft(2)
+    # Daggerboard
+    daggerboard_span = ft(1)
+    daggerboard_chord = inch(12)
+    # Rudder
+    rudder_span = inch(12)
+    rudder_chord = inch(12)
+
+    table_re = air_density * 5 * sail_chord / air_dynamic_viscosity
+    table = make_sail_set_point_table(table_re)
+
+    angles = np.array(list(range(-180, 181)))
+    res = [table[a] for a in angles]
+    min_v = [r[0] for r in res]
+    max_v = [r[1] for r in res]
+    plt.plot(angles, min_v, angles, max_v)
+    plt.xlim([-180, 180])
+    plt.ylim([-180, 180])
+    plt.grid()
+    plt.legend(['Min', 'Max'])
+    plt.show()
+
+    # Pygame properties
+    pygame.init()
+    screen_width = 1280
+    screen_height = 720
+    screen = pygame.display.set_mode((screen_width, screen_height))
+    clock = pygame.time.Clock()
+    running = True
+    dt = 0
+
+    # Top-level control points
+    desired_thrust = 0  # ranges from -1 to 1 for full astern to full ahead
+    desired_bearing = 0  # ranges from -pi rad to pi rad for west south and east south
+
+    # Simulation state
+    state_vector = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0])
+    wind_direction = deg(90)  # blows in from 0 = north, pi/2 = east, and so on
+    wind_speed = 5  # m/s
+    water_direction = deg(0)
+    water_speed = 0  # m/s
+
+    # Display
+    scale = 150
+
+    sable = (64, 32, 0)
+    # daffodil = (255, 255, 49)
+
+    while running:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+
+        screen.fill("white")
+
+        px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw = state_vector
+
+        boat_forward = forward(bearing)
+        boat_right = forward(bearing + np.pi / 2)
+        sail_forward = forward(bearing + sail_yaw)
+        desired_forward = forward(desired_bearing)
+        # daggerboard_forward = forward(bearing + daggerboard_yaw)
+        rudder_forward = forward(bearing + rudder_yaw)
+
+        screen_center = pygame.Vector2(screen_width / 2, screen_height / 2)
+
+        # Origin
+        pygame.draw.line(screen, "black", screen_center + Vector2(-py * scale, screen_height / 2),
+                         screen_center + Vector2(-py * scale, -screen_height / 2))
+        pygame.draw.line(screen, "black", screen_center + Vector2(screen_width / 2, px * scale),
+                         screen_center + Vector2(-screen_width / 2, px * scale))
+
+        # Hull
+        c = screen_center
+        f = boat_forward * craft_length / 2 * scale
+        r = boat_right * ft(2 / 12) * scale
+        pygame.draw.line(screen, "black", c - r - f, c - r + f)
+        pygame.draw.line(screen, "black", c - r + f, c + r + f)
+        pygame.draw.line(screen, "black", c + r + f, c + r - f)
+        pygame.draw.line(screen, "black", c - r - f, c + r - f)
+
+        # Sail
+        pygame.draw.line(screen, sable, screen_center - sail_forward * 3 * sail_chord / 4 * scale,
+                         screen_center + sail_forward * sail_chord / 4 * scale)
+        # pygame.draw.line(screen, daffodil, screen_center,
+        #                  screen_center + daggerboard_forward * daggerboard_chord * scale)
+
+        rudder_attachment = screen_center - boat_forward * craft_length / 2 * scale
+        pygame.draw.line(screen, "red", rudder_attachment + rudder_forward * rudder_chord / 4 * scale,
+                         rudder_attachment - 3 * rudder_forward * rudder_chord / 4 * scale)
+
+        pygame.draw.line(screen, 'red', screen_center, screen_center + boat_forward * 40 * desired_thrust)
+        pygame.draw.line(screen, 'blue', screen_center, screen_center + desired_forward * 40)
+
+        v = np.array([vx, vy])
+        nv = np.linalg.norm(v)
+        v_norm = v / nv if nv != 0 else np.array([0, 0])
+        actual_forward = np.array([np.cos(bearing), np.sin(bearing)])
+
+        off_keel = np.linalg.norm(v * (1 - np.dot(v_norm, actual_forward)))
+
+        font = pygame.font.Font('freesansbold.ttf', 12)
+        white = (255, 255, 255)
+        black = (0, 0, 0)
+        speed_text = f'Absolute speed: {np.sqrt(vx ** 2 + vy ** 2):.2f} m/s vertical: {vx:.2f} m/s horizontal: {vy:.2f} m/s off-keel: {off_keel:.2f} m/s'
+        text = font.render(speed_text, True, black, white)
+        textRect = text.get_rect()
+        screen.blit(text, textRect)
+
+        keys = pygame.key.get_pressed()
+
+        bearing_speed = 40 * np.pi / 180
+
+        if keys[pygame.K_UP]:
+            desired_thrust = 1
+        if keys[pygame.K_LEFT]:
+            desired_bearing -= bearing_speed * dt
+        if keys[pygame.K_DOWN]:
+            desired_thrust = -1
+        if keys[pygame.K_RIGHT]:
+            desired_bearing += bearing_speed * dt
+        if keys[pygame.K_r]:
+            desired_thrust = 0
+
+        desired_thrust = np.clip(desired_thrust, -1, 1)
+        assert -1 <= desired_thrust <= 1
+
+        if desired_bearing > np.pi:
+            desired_bearing -= 2 * np.pi
+        if desired_bearing < -np.pi:
+            desired_bearing += 2 * np.pi
+        assert -np.pi <= desired_bearing <= np.pi
+
+        pygame.display.flip()
+
+        dt = clock.tick(60) / 1000
+
+        derivative_func = get_derivative(wind_direction, wind_speed, water_direction, water_speed, sail_chord,
+                                         sail_span, daggerboard_chord, daggerboard_span, rudder_chord, rudder_span,
+                                         craft_mass, craft_i, craft_length, desired_bearing, desired_thrust, table)
+        sol1 = solve_ivp(derivative_func, [0, dt], state_vector)
+        state_vector = sol1.y[:, -1]
+
+    pygame.quit()
+
+
+def test_plot():
+    plt.figure()
+    f = np.linspace(-np.pi, np.pi, 1000)
+    re = 400e3
+    wind_angle = deg(-128.50)
+    c_k = np.array([along_keel_force(wind_angle, fv, re) for fv in f])
+    plt.plot(f * 180 / np.pi, c_k)
+    plt.grid()
+    plt.show()
+
+
+def min_max_plot():
+    wind_angle = np.linspace(0, np.pi, 360)
+    re = 700e3
+    mat = np.concatenate([min_max_keel_force(a, re).reshape(1, 2) for a in wind_angle], axis=0)
+    px = wind_angle * 180 / np.pi
+    min_v = mat[:, 0]
+    max_v = mat[:, 1]
+    plt.plot(px, min_v, px, max_v)
+    plt.legend(['Minimum $C_K$', 'Maximum $C_K$'])
+    plt.xlabel('Wind Angle (deg)')
+    plt.ylabel("$C_K$")
+    plt.grid()
+    plt.show()
+
+
+if __name__ == '__main__':
+    main()  # test_plot()  # min_max_plot()
