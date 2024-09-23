@@ -131,11 +131,9 @@ def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sai
                                                                            daggerboard_heading)
 
         rudder_heading = bearing + rudder_yaw
-        rotation = np.array([0, 0, angular_velocity])
         craft_forward = craft_direction(bearing)
         rudder_relative_position = -craft_forward * craft_length / 2
-        rudder_3d_relative = np.array([rudder_relative_position[0], rudder_relative_position[1], 0])
-        rudder_motion = np.cross(rotation, rudder_3d_relative)[:2]
+        rudder_motion = np.array([-rudder_relative_position[1], rudder_relative_position[0]]) * angular_velocity
         rudder_velocity = craft_velocity + rudder_motion
         rudder_force, rudder_moment = calculate_net_force_moment(water_velocity, water_density, water_dynamic_viscosity,
                                                                  rudder_velocity, rudder_chord, rudder_span,
