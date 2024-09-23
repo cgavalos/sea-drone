@@ -116,7 +116,7 @@ def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sai
                    desired_thrust, sail_table):
     @line_profiler.profile
     def derivative(_, y):
-        px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw = y
+        px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw, integrated_error = y
 
         wind_velocity = fluid_direction(wind_direction) * wind_speed
         water_velocity = fluid_direction(water_direction) * water_speed
@@ -174,16 +174,29 @@ def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sai
         reversed_control = False
         daggerboard_velocity = 0
 
-        bearing_error = loop(bearing - desired_bearing)
+        bearing_error = -angle_distance(bearing, desired_bearing)
+        e = bearing_error
+        de_dt = -angular_velocity if bearing_error < 0 else angular_velocity
+
+        P = 1.0
+        I = 0.1
+        D = 0.0
+        rudder_error = deg(5)
+
+        output = e * P + integrated_error * I - de_dt * D
+
         max_rudder_deflection = deg(12)
-        rudder_setpoint = np.clip(bearing_error * 10, -max_rudder_deflection, max_rudder_deflection)
+        rudder_set_point = np.clip(output, -max_rudder_deflection, max_rudder_deflection)
 
         if reversed_control:
-            rudder_setpoint *= -1
+            rudder_set_point *= -1
 
-        rudder_velocity = np.clip(10 * (rudder_setpoint - rudder_yaw), -max_sail_rotation, max_sail_rotation)
+        measured_rudder_angle = rudder_yaw + rudder_error
+        rudder_velocity = np.clip(10 * (rudder_set_point - measured_rudder_angle), -max_sail_rotation,
+                                  max_sail_rotation)
 
-        return np.array([vx, vy, ax, ay, angular_velocity, alpha, sail_velocity, daggerboard_velocity, rudder_velocity])
+        return np.array(
+            [vx, vy, ax, ay, angular_velocity, alpha, sail_velocity, daggerboard_velocity, rudder_velocity, e])
 
     return derivative
 
@@ -280,7 +293,7 @@ def main():
     bearing_speed = 60 * np.pi / 180
 
     # Simulation state
-    state_vector = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0])
+    state_vector = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
     wind_direction = deg(90)  # blows in from 0 = north, pi/2 = east, and so on
     wind_speed = 5  # m/s
     water_direction = deg(0)
@@ -338,7 +351,7 @@ def main():
         # Drawing
         screen.fill("white")
 
-        px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw = state_vector
+        px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw, _ = state_vector
 
         boat_forward = forward(bearing)
         boat_right = forward(bearing + np.pi / 2)
