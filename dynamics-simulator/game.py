@@ -1,5 +1,6 @@
 import time
 
+import line_profiler
 import matplotlib.pyplot as plt
 import numpy as np
 import pygame
@@ -39,7 +40,7 @@ def craft_direction(heading):
     return np.array([np.cos(heading), np.sin(heading)])
 
 
-# @line_profiler.profile
+@line_profiler.profile
 def calculate_net_force_moment(fluid_velocity, fluid_density, fluid_dynamic_viscosity, foil_velocity, foil_chord,
                                foil_span, foil_heading):
     relative_wind = fluid_velocity - foil_velocity
@@ -113,6 +114,7 @@ def min_max_keel_force(wind_angle, re):
 def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sail_chord, sail_span, daggerboard_chord,
                    daggerboard_span, rudder_chord, rudder_span, craft_mass, craft_i, craft_length, desired_bearing,
                    desired_thrust, sail_table):
+    @line_profiler.profile
     def derivative(_, y):
         px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw = y
 
@@ -142,12 +144,10 @@ def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sai
         F = sail_force + daggerboard_force + rudder_force
         ax, ay = F / craft_mass
 
-        # rotation_drag = -angular_velocity * 0.50 * 0
-
         rudder_result_moment = np.cross(np.array([rudder_force[0], rudder_force[1], 0]),
                                         -np.array([rudder_relative_position[0], rudder_relative_position[1], 0]))
 
-        T = sail_moment + daggerboard_moment + rudder_moment + rudder_result_moment[2]  # + rotation_drag
+        T = sail_moment + daggerboard_moment + rudder_moment + rudder_result_moment[2]
         alpha = T / craft_i
 
         max_sail_rotation = 6 * 2 * np.pi / 60

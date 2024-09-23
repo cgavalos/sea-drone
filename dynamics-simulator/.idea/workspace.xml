@@ -4,11 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e1c205b5-6685-4787-bf5b-4bd60f6362dd" name="Changes" comment="Fix wind direction calc for sail set-point">
+    <list default="true" id="e1c205b5-6685-4787-bf5b-4bd60f6362dd" name="Changes" comment="Eliminate the need for clipping input to interpolation functions">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/airfoils/naca0012.py" beforeDir="false" afterPath="$PROJECT_DIR$/airfoils/naca0012.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/game.py" beforeDir="false" afterPath="$PROJECT_DIR$/game.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -191,7 +189,23 @@
       <option name="project" value="LOCAL" />
       <updated>1726603924562</updated>
     </task>
-    <option name="localTasksCounter" value="17" />
+    <task id="LOCAL-00017" summary="Try to make c_l, c_d more performant">
+      <option name="closed" value="true" />
+      <created>1727115471800</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1727115471800</updated>
+    </task>
+    <task id="LOCAL-00018" summary="Eliminate the need for clipping input to interpolation functions">
+      <option name="closed" value="true" />
+      <created>1727119951456</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1727119951456</updated>
+    </task>
+    <option name="localTasksCounter" value="19" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
@@ -214,6 +228,8 @@
     <MESSAGE value="Comment out plot code" />
     <MESSAGE value="Return net force properly" />
     <MESSAGE value="Fix wind direction calc for sail set-point" />
-    <option name="LAST_COMMIT_MESSAGE" value="Fix wind direction calc for sail set-point" />
+    <MESSAGE value="Try to make c_l, c_d more performant" />
+    <MESSAGE value="Eliminate the need for clipping input to interpolation functions" />
+    <option name="LAST_COMMIT_MESSAGE" value="Eliminate the need for clipping input to interpolation functions" />
   </component>
 </project>
