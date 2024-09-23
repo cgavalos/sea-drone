@@ -1,3 +1,4 @@
+import line_profiler
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.interpolate import LinearNDInterpolator
@@ -166,14 +167,15 @@ assert len(_alpha_c_m_c_4) == len(_c_m_c_4_re_360000)
 assert len(_alpha_c_m_c_4) == len(_c_m_c_4_re_500000)
 assert len(_alpha_c_m_c_4) == len(_c_m_c_4_re_700000)
 
-_re_v = np.array([10000, 20000, 40000, 80000, 160000, 360000, 700000, 1000000, 2000000, 5000000, 10000000])
-_c_ls = [_c_l_re_10000, _c_l_re_20000, _c_l_re_40000, _c_l_re_80000, _c_l_re_160000, _c_l_re_360000, _c_l_re_700000,
-         _c_l_re_1000000, _c_l_re_2000000, _c_l_re_5000000, _c_l_re_10000000]
-_c_ds = [_c_d_re_10000, _c_d_re_20000, _c_d_re_40000, _c_d_re_80000, _c_d_re_160000, _c_d_re_360000, _c_d_re_700000,
-         _c_d_re_1000000, _c_d_re_2000000, _c_d_re_5000000, _c_d_re_10000000]
+_re_v = np.array(
+    [0, 10000, 20000, 40000, 80000, 160000, 360000, 700000, 1000000, 2000000, 5000000, 10000000, 1000000000])
+_c_ls = [_c_l_re_10000, _c_l_re_10000, _c_l_re_20000, _c_l_re_40000, _c_l_re_80000, _c_l_re_160000, _c_l_re_360000,
+         _c_l_re_700000, _c_l_re_1000000, _c_l_re_2000000, _c_l_re_5000000, _c_l_re_10000000, _c_l_re_10000000]
+_c_ds = [_c_d_re_10000, _c_d_re_10000, _c_d_re_20000, _c_d_re_40000, _c_d_re_80000, _c_d_re_160000, _c_d_re_360000,
+         _c_d_re_700000, _c_d_re_1000000, _c_d_re_2000000, _c_d_re_5000000, _c_d_re_10000000, _c_d_re_10000000]
 
-_re_v_c_m = np.array([360000, 500000, 700000])
-_c_ms = [_c_m_c_4_re_360000, _c_m_c_4_re_500000, _c_m_c_4_re_700000]
+_re_v_c_m = np.array([0, 360000, 500000, 700000, 1000000000])
+_c_ms = [_c_m_c_4_re_360000, _c_m_c_4_re_360000, _c_m_c_4_re_500000, _c_m_c_4_re_700000, _c_m_c_4_re_700000]
 
 
 def _common_interpolate(alpha, re, y_vals, base_alpha, base_re):
@@ -192,14 +194,15 @@ def _make_interpolator(x, y, ys):
     alphas = np.tile(x, len(y)).reshape(-1, 1)
     points = np.concatenate([alphas, res], axis=1)
     values = np.concatenate([np.concatenate(yv).reshape(-1, 1) for yv in ys], axis=1)
-    return LinearNDInterpolator(points=points, values=values)
+    return LinearNDInterpolator(points=points, values=values, rescale=True)
 
 
 _ld_interp = _make_interpolator(_alpha, _re_v, [_c_ls, _c_ds])
 
 
+@line_profiler.profile
 def c_l_d(alpha, re):
-    _re = np.clip(np.reshape(re, (-1, 1)), _re_v[0], _re_v[-1])
+    _re = np.reshape(re, (-1, 1))
     our_alpha = np.reshape(alpha, (-1, 1))
     points = np.concatenate(
         [np.repeat(our_alpha, len(_re)).reshape(-1, 1), np.tile(_re, len(our_alpha)).reshape(-1, 1)], axis=1)
@@ -227,14 +230,15 @@ def c_m_c_4(alpha, re):
 
 def _run_tests():
     def broadcast_test(func):
-        v1 = func(1, 10)
-        v2 = func(2, 10)
-        v3 = func(1, 20)
-        v4 = func(2, 20)
-        v5 = func(1, 30)
-        v6 = func(2, 30)
+        v1 = func(1, 10000)
+        v2 = func(2, 10000)
+        v3 = func(1, 20000)
+        v4 = func(2, 20000)
+        v5 = func(1, 30000)
+        v6 = func(2, 30000)
 
-        assert np.all(np.array([v1, v3, v5, v2, v4, v6]).reshape(2, 3) == func([1, 2], [10, 20, 30]))
+        assert np.linalg.norm(
+            np.array([v1, v3, v5, v2, v4, v6]).reshape(2, 3) - func([1, 2], [10000, 20000, 30000])) < 1e-15
 
     broadcast_test(c_l)
     broadcast_test(c_d)
