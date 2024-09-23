@@ -8,7 +8,7 @@ from pygame import Vector2
 from scipy.integrate import solve_ivp
 
 from air import density as air_density, dynamic_viscosity as air_dynamic_viscosity
-from airfoils.naca0012 import c_l, c_d, c_m_c_4, c_l_d
+from airfoils.naca0012 import c_l, c_d, c_m_c_4_single, c_l_d_single
 from seawater import density as water_density, dynamic_viscosity as water_dynamic_viscosity
 
 
@@ -54,8 +54,8 @@ def calculate_net_force_moment(fluid_velocity, fluid_density, fluid_dynamic_visc
     sail_sign = np.sign(sail_aoa)  # positive for CW, negative for CCW
     sail_aoa_degrees = rad(np.abs(sail_aoa))
 
-    sail_c_l, sail_c_d = c_l_d(sail_aoa_degrees, sail_re)[0, 0, :]
-    sail_c_m = c_m_c_4(sail_aoa_degrees, sail_re)[0]
+    sail_c_l, sail_c_d = c_l_d_single(sail_aoa_degrees, sail_re)[0, 0, :]
+    sail_c_m = c_m_c_4_single(sail_aoa_degrees, sail_re)[0]
 
     sail_lift = sail_c_l * fluid_dynamic_pressure * foil_chord * foil_span
     sail_drag = sail_c_d * fluid_dynamic_pressure * foil_chord * foil_span

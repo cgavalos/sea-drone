@@ -209,6 +209,10 @@ def c_l_d(alpha, re):
     return _ld_interp(points).reshape(len(our_alpha), len(_re), 2)
 
 
+def c_l_d_single(alpha, re):
+    return _ld_interp([alpha, re]).reshape(1, 1, 2)
+
+
 def c_l(alpha, re):
     return c_l_d(alpha, re)[:, :, 0]
 
@@ -226,6 +230,10 @@ def c_m_c_4(alpha, re):
     points = np.concatenate(
         [np.repeat(our_alpha, len(_re)).reshape(-1, 1), np.tile(_re, len(our_alpha)).reshape(-1, 1)], axis=1)
     return _m_interp(points).reshape(len(our_alpha), len(_re))
+
+
+def c_m_c_4_single(alpha, re):
+    return _m_interp([alpha, re]).reshape(1, 1)
 
 
 def _run_tests():
