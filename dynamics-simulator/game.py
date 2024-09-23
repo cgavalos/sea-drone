@@ -28,11 +28,7 @@ def inch(inches):
 
 
 def loop(angle):
-    mangle = np.fmod(angle, 2 * np.pi)
-    first = mangle > np.pi
-    second = mangle < -np.pi
-    return np.select([first, second, np.logical_and(np.logical_not(first), np.logical_not(second))],
-                     [-2 * np.pi + mangle, 2 * np.pi + mangle, mangle])
+    return np.remainder(angle - np.pi, 2 * np.pi) - np.pi
 
 
 def fluid_direction(heading):
