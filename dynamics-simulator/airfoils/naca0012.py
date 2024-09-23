@@ -221,7 +221,7 @@ _m_interp = _make_interpolator(_alpha_c_m_c_4, _re_v_c_m, [_c_ms])
 
 
 def c_m_c_4(alpha, re):
-    _re = np.clip(np.reshape(re, (-1, 1)), _re_v_c_m[0], _re_v_c_m[-1])
+    _re = np.reshape(re, (-1, 1))
     our_alpha = np.reshape(alpha, (-1, 1))
     points = np.concatenate(
         [np.repeat(our_alpha, len(_re)).reshape(-1, 1), np.tile(_re, len(our_alpha)).reshape(-1, 1)], axis=1)
