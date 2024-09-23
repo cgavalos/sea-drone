@@ -1,3 +1,5 @@
+import time
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pygame
@@ -5,7 +7,7 @@ from pygame import Vector2
 from scipy.integrate import solve_ivp
 
 from air import density as air_density, dynamic_viscosity as air_dynamic_viscosity
-from airfoils.naca0012 import c_l, c_d, c_m_c_4
+from airfoils.naca0012 import c_l, c_d, c_m_c_4, c_l_d
 from seawater import density as water_density, dynamic_viscosity as water_dynamic_viscosity
 
 
@@ -41,6 +43,7 @@ def craft_direction(heading):
     return np.array([np.cos(heading), np.sin(heading)])
 
 
+# @line_profiler.profile
 def calculate_net_force_moment(fluid_velocity, fluid_density, fluid_dynamic_viscosity, foil_velocity, foil_chord,
                                foil_span, foil_heading):
     relative_wind = fluid_velocity - foil_velocity
@@ -54,8 +57,7 @@ def calculate_net_force_moment(fluid_velocity, fluid_density, fluid_dynamic_visc
     sail_sign = np.sign(sail_aoa)  # positive for CW, negative for CCW
     sail_aoa_degrees = rad(np.abs(sail_aoa))
 
-    sail_c_l = c_l(sail_aoa_degrees, sail_re)[0]
-    sail_c_d = c_d(sail_aoa_degrees, sail_re)[0]
+    sail_c_l, sail_c_d = c_l_d(sail_aoa_degrees, sail_re)[0, 0, :]
     sail_c_m = c_m_c_4(sail_aoa_degrees, sail_re)[0]
 
     sail_lift = sail_c_l * fluid_dynamic_pressure * foil_chord * foil_span
@@ -100,7 +102,7 @@ def _test_along_keel_force():
             along_keel_force(2, 4, 20000), along_keel_force(2, 4, 600000)]
     res = np.reshape(vals, (2, 2, 2))
     other = along_keel_force([1, 2], [3, 4], [20000, 600000])
-    assert np.all(res == other)
+    assert np.linalg.norm(res - other) < 1e-15
 
     # correct dimension broadcast
     along_keel_force([1, 2], [1, 2, 3], [1, 2, 3, 4, 5])
@@ -257,16 +259,16 @@ def main():
     table_re = air_density * 5 * sail_chord / air_dynamic_viscosity
     table = make_sail_set_point_table(table_re)
 
-    angles = np.array(list(range(-180, 181)))
-    res = [table[a] for a in angles]
-    min_v = [r[0] for r in res]
-    max_v = [r[1] for r in res]
-    plt.plot(angles, min_v, angles, max_v)
-    plt.xlim([-180, 180])
-    plt.ylim([-180, 180])
-    plt.grid()
-    plt.legend(['Min', 'Max'])
-    plt.show()
+    # angles = np.array(list(range(-180, 181)))
+    # res = [table[a] for a in angles]
+    # min_v = [r[0] for r in res]
+    # max_v = [r[1] for r in res]
+    # plt.plot(angles, min_v, angles, max_v)
+    # plt.xlim([-180, 180])
+    # plt.ylim([-180, 180])
+    # plt.grid()
+    # plt.legend(['Min', 'Max'])
+    # plt.show()
 
     # Pygame properties
     pygame.init()
@@ -278,7 +280,7 @@ def main():
     dt = 0
 
     # Top-level control points
-    desired_thrust = 0  # ranges from -1 to 1 for full astern to full ahead
+    desired_thrust = 1  # ranges from -1 to 1 for full astern to full ahead
     desired_bearing = 0  # ranges from -pi rad to pi rad for west south and east south
 
     # Simulation state
@@ -294,7 +296,13 @@ def main():
     sable = (64, 32, 0)
     # daffodil = (255, 255, 49)
 
+    t_start = time.time()
+    elapsed_time = 0
+
     while running:
+        if time.time() - t_start > 12:
+            running = False
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
@@ -350,7 +358,7 @@ def main():
         font = pygame.font.Font('freesansbold.ttf', 12)
         white = (255, 255, 255)
         black = (0, 0, 0)
-        speed_text = f'Absolute speed: {np.sqrt(vx ** 2 + vy ** 2):.2f} m/s vertical: {vx:.2f} m/s horizontal: {vy:.2f} m/s off-keel: {off_keel:.2f} m/s'
+        speed_text = f'Absolute speed: {np.sqrt(vx ** 2 + vy ** 2):.2f} m/s vertical: {vx:.2f} m/s horizontal: {vy:.2f} m/s off-keel: {off_keel:.2f} m/s, elapsed: {elapsed_time:.2f}ms'
         text = font.render(speed_text, True, black, white)
         textRect = text.get_rect()
         screen.blit(text, textRect)
@@ -383,11 +391,13 @@ def main():
 
         dt = clock.tick(60) / 1000
 
+        t1 = time.time()
         derivative_func = get_derivative(wind_direction, wind_speed, water_direction, water_speed, sail_chord,
                                          sail_span, daggerboard_chord, daggerboard_span, rudder_chord, rudder_span,
                                          craft_mass, craft_i, craft_length, desired_bearing, desired_thrust, table)
         sol1 = solve_ivp(derivative_func, [0, dt], state_vector)
         state_vector = sol1.y[:, -1]
+        elapsed_time = (time.time() - t1) * 1000
 
     pygame.quit()
 

@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.interpolate import LinearNDInterpolator
 
 _alpha = np.array(list(range(0, 28)) + list(range(30, 185, 5)))
 _c_l_re_10000 = np.array(
@@ -177,19 +178,51 @@ _c_ms = [_c_m_c_4_re_360000, _c_m_c_4_re_500000, _c_m_c_4_re_700000]
 
 def _common_interpolate(alpha, re, y_vals, base_alpha, base_re):
     alpha_interps = np.concatenate([np.interp(np.reshape(alpha, (-1, 1)), base_alpha, v) for v in y_vals], axis=1)
+
     return np.array([np.interp(np.reshape(re, (-1)), base_re, re_row) for re_row in alpha_interps])
 
 
+def _make_interpolator(x, y, ys):
+    # np.repeat for 111222333
+    # np.tile for 123123123
+    # points: (npoints, ndims)
+    # x = alpha, y = re
+    # npoints = alpha * re
+    res = np.repeat(y, len(x)).reshape(-1, 1)
+    alphas = np.tile(x, len(y)).reshape(-1, 1)
+    points = np.concatenate([alphas, res], axis=1)
+    values = np.concatenate([np.concatenate(yv).reshape(-1, 1) for yv in ys], axis=1)
+    return LinearNDInterpolator(points=points, values=values)
+
+
+_ld_interp = _make_interpolator(_alpha, _re_v, [_c_ls, _c_ds])
+
+
+def c_l_d(alpha, re):
+    _re = np.clip(np.reshape(re, (-1, 1)), _re_v[0], _re_v[-1])
+    our_alpha = np.reshape(alpha, (-1, 1))
+    points = np.concatenate(
+        [np.repeat(our_alpha, len(_re)).reshape(-1, 1), np.tile(_re, len(our_alpha)).reshape(-1, 1)], axis=1)
+    return _ld_interp(points).reshape(len(our_alpha), len(_re), 2)
+
+
 def c_l(alpha, re):
-    return _common_interpolate(alpha, re, _c_ls, _alpha, _re_v)
+    return c_l_d(alpha, re)[:, :, 0]
 
 
 def c_d(alpha, re):
-    return _common_interpolate(alpha, re, _c_ds, _alpha, _re_v)
+    return c_l_d(alpha, re)[:, :, 1]
+
+
+_m_interp = _make_interpolator(_alpha_c_m_c_4, _re_v_c_m, [_c_ms])
 
 
 def c_m_c_4(alpha, re):
-    return _common_interpolate(alpha, re, _c_ms, _alpha_c_m_c_4, _re_v_c_m)
+    _re = np.clip(np.reshape(re, (-1, 1)), _re_v_c_m[0], _re_v_c_m[-1])
+    our_alpha = np.reshape(alpha, (-1, 1))
+    points = np.concatenate(
+        [np.repeat(our_alpha, len(_re)).reshape(-1, 1), np.tile(_re, len(our_alpha)).reshape(-1, 1)], axis=1)
+    return _m_interp(points).reshape(len(our_alpha), len(_re))
 
 
 def _run_tests():
