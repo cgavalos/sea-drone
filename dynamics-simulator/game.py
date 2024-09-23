@@ -232,6 +232,7 @@ def forward(heading):
     return pygame.Vector2(np.sin(heading), -np.cos(heading))
 
 
+@line_profiler.profile
 def main():
     _test_along_keel_force()
 
@@ -276,6 +277,7 @@ def main():
     # Top-level control points
     desired_thrust = 1  # ranges from -1 to 1 for full astern to full ahead
     desired_bearing = 0  # ranges from -pi rad to pi rad for west south and east south
+    bearing_speed = 60 * np.pi / 180
 
     # Simulation state
     state_vector = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0])
@@ -289,18 +291,51 @@ def main():
 
     sable = (64, 32, 0)
     # daffodil = (255, 255, 49)
-
-    t_start = time.time()
-    elapsed_time = 0
+    white = (255, 255, 255)
+    black = (0, 0, 0)
+    font = pygame.font.Font('freesansbold.ttf', 12)
 
     while running:
-        if time.time() - t_start > 12:
-            running = False
-
+        # User Input
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
 
+        keys = pygame.key.get_pressed()
+
+        if keys[pygame.K_ESCAPE]:
+            running = False
+        if keys[pygame.K_UP]:
+            desired_thrust = 1
+        if keys[pygame.K_LEFT]:
+            desired_bearing -= bearing_speed * dt
+        if keys[pygame.K_DOWN]:
+            desired_thrust = -1
+        if keys[pygame.K_RIGHT]:
+            desired_bearing += bearing_speed * dt
+        if keys[pygame.K_r]:
+            desired_thrust = 0
+
+        desired_thrust = np.clip(desired_thrust, -1, 1)
+        assert -1 <= desired_thrust <= 1
+
+        if desired_bearing > np.pi:
+            desired_bearing -= 2 * np.pi
+        if desired_bearing < -np.pi:
+            desired_bearing += 2 * np.pi
+        assert -np.pi <= desired_bearing <= np.pi
+
+        # Simulate
+        t1 = time.time()
+        derivative_func = get_derivative(wind_direction, wind_speed, water_direction, water_speed, sail_chord,
+                                         sail_span, daggerboard_chord, daggerboard_span, rudder_chord, rudder_span,
+                                         craft_mass, craft_i, craft_length, desired_bearing, desired_thrust, table)
+        sol1 = solve_ivp(derivative_func, [0, dt], state_vector)
+        t2 = time.time()
+        state_vector = sol1.y[:, -1]
+        elapsed_time = (t2 - t1) * 1000
+
+        # Drawing
         screen.fill("white")
 
         px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw = state_vector
@@ -349,49 +384,15 @@ def main():
 
         off_keel = np.linalg.norm(v * (1 - np.dot(v_norm, actual_forward)))
 
-        font = pygame.font.Font('freesansbold.ttf', 12)
-        white = (255, 255, 255)
-        black = (0, 0, 0)
         speed_text = f'Absolute speed: {np.sqrt(vx ** 2 + vy ** 2):.2f} m/s vertical: {vx:.2f} m/s horizontal: {vy:.2f} m/s off-keel: {off_keel:.2f} m/s, elapsed: {elapsed_time:.2f}ms'
         text = font.render(speed_text, True, black, white)
         textRect = text.get_rect()
         screen.blit(text, textRect)
 
-        keys = pygame.key.get_pressed()
-
-        bearing_speed = 40 * np.pi / 180
-
-        if keys[pygame.K_UP]:
-            desired_thrust = 1
-        if keys[pygame.K_LEFT]:
-            desired_bearing -= bearing_speed * dt
-        if keys[pygame.K_DOWN]:
-            desired_thrust = -1
-        if keys[pygame.K_RIGHT]:
-            desired_bearing += bearing_speed * dt
-        if keys[pygame.K_r]:
-            desired_thrust = 0
-
-        desired_thrust = np.clip(desired_thrust, -1, 1)
-        assert -1 <= desired_thrust <= 1
-
-        if desired_bearing > np.pi:
-            desired_bearing -= 2 * np.pi
-        if desired_bearing < -np.pi:
-            desired_bearing += 2 * np.pi
-        assert -np.pi <= desired_bearing <= np.pi
-
         pygame.display.flip()
 
+        # Wait for next frame
         dt = clock.tick(60) / 1000
-
-        t1 = time.time()
-        derivative_func = get_derivative(wind_direction, wind_speed, water_direction, water_speed, sail_chord,
-                                         sail_span, daggerboard_chord, daggerboard_span, rudder_chord, rudder_span,
-                                         craft_mass, craft_i, craft_length, desired_bearing, desired_thrust, table)
-        sol1 = solve_ivp(derivative_func, [0, dt], state_vector)
-        state_vector = sol1.y[:, -1]
-        elapsed_time = (time.time() - t1) * 1000
 
     pygame.quit()
 
