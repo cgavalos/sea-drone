@@ -144,10 +144,10 @@ def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sai
         F = sail_force + daggerboard_force + rudder_force
         ax, ay = F / craft_mass
 
-        rudder_result_moment = np.cross(np.array([rudder_force[0], rudder_force[1], 0]),
-                                        -np.array([rudder_relative_position[0], rudder_relative_position[1], 0]))
+        rudder_result_moment = -rudder_force[0] * rudder_relative_position[1] + rudder_relative_position[0] * \
+                               rudder_force[1]
 
-        T = sail_moment + daggerboard_moment + rudder_moment + rudder_result_moment[2]
+        T = sail_moment + daggerboard_moment + rudder_moment + rudder_result_moment
         alpha = T / craft_i
 
         max_sail_rotation = 6 * 2 * np.pi / 60
