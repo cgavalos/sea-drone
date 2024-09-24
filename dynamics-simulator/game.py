@@ -1,4 +1,5 @@
 import time
+from dataclasses import dataclass
 
 import line_profiler
 import matplotlib.pyplot as plt
@@ -111,29 +112,95 @@ def min_max_keel_force(wind_angle, re):
     return np.array([np.min(c_k), np.max(c_k)])
 
 
+@dataclass
+class ControlAlgorithmInput:
+    desired_thrust: float
+    desired_yaw: float
+    measured_yaw: float
+    measured_angular_velocity: float
+    measured_sail_yaw: float
+    measured_daggerboard_yaw: float
+    measured_rudder_yaw: float
+    measured_wind_direction: float
+    maximum_motor_speed: float
+    integrated_error: float
+    sail_table: dict[int, float]
+    reversed_control: bool
+
+
+@dataclass
+class ControlAlgorithmOutput:
+    commanded_sail_velocity: float
+    commanded_daggerboard_velocity: float
+    commanded_rudder_velocity: float
+    measured_error: float
+
+
+def control_algorithm(input: ControlAlgorithmInput) -> ControlAlgorithmOutput:
+    """Given our estimations of position, velocity, yaws (hull, sail, rudder, daggerboard), etc., how should we command
+    to achieve our goals?"""
+    # Todo: consider deferring desync problem for later... perhaps move that into a "measurement" algorithm?
+    # Todo: make separate measurement and control algorithms if possible. can these algorithms really be stateless?
+    measured_error = -angle_distance(input.measured_yaw, input.desired_yaw)
+    de_dt = -input.measured_angular_velocity if measured_error < 0 else input.measured_angular_velocity
+
+    P = 1.0
+    I = 0.1
+    D = 0.0
+
+    max_rudder_deflection = deg(12)
+    rudder_set_point = np.clip(measured_error * P + input.integrated_error * I - de_dt * D, -max_rudder_deflection,
+                               max_rudder_deflection)
+
+    if input.reversed_control:
+        rudder_set_point *= -1
+
+    wind_angle = loop(input.measured_wind_direction - input.measured_yaw)
+    sail_min, sail_max = input.sail_table[int(np.round(rad(wind_angle)))]
+
+    if input.desired_thrust > 0:
+        # max ahead
+        sail_set_point = deg(sail_max)
+    elif input.desired_thrust == 0:
+        # zero thrust
+        sail_set_point = input.measured_wind_direction - input.measured_yaw
+    else:
+        # max astern
+        sail_set_point = deg(sail_min)
+
+    rudder_velocity = np.clip(10 * (rudder_set_point - input.measured_rudder_yaw), -input.maximum_motor_speed,
+                              input.maximum_motor_speed)
+    sail_velocity = np.clip(10 * (sail_set_point - input.measured_sail_yaw), -input.maximum_motor_speed,
+                            input.maximum_motor_speed)
+
+    return ControlAlgorithmOutput(commanded_sail_velocity=sail_velocity, commanded_rudder_velocity=rudder_velocity,
+                                  commanded_daggerboard_velocity=0, measured_error=measured_error)
+
+
 def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sail_chord, sail_span, daggerboard_chord,
-                   daggerboard_span, rudder_chord, rudder_span, craft_mass, craft_i, craft_length, desired_bearing,
+                   daggerboard_span, rudder_chord, rudder_span, craft_mass, craft_i, craft_length, desired_yaw,
                    desired_thrust, sail_table):
     @line_profiler.profile
     def derivative(_, y):
-        px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw, integrated_error = y
+        # Coordinate system is NED
+        position_x, position_y, velocity_x, velocity_y, yaw, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw, integrated_error = y
 
         wind_velocity = fluid_direction(wind_direction) * wind_speed
         water_velocity = fluid_direction(water_direction) * water_speed
-        craft_velocity = np.array([vx, vy])
+        craft_velocity = np.array([velocity_x, velocity_y])
 
-        sail_heading = bearing + sail_yaw
+        sail_heading = yaw + sail_yaw
         sail_force, sail_moment = calculate_net_force_moment(wind_velocity, air_density, air_dynamic_viscosity,
                                                              craft_velocity, sail_chord, sail_span, sail_heading)
 
-        daggerboard_heading = bearing + daggerboard_yaw
+        daggerboard_heading = yaw + daggerboard_yaw
         daggerboard_force, daggerboard_moment = calculate_net_force_moment(water_velocity, water_density,
                                                                            water_dynamic_viscosity, craft_velocity,
                                                                            daggerboard_chord, daggerboard_span,
                                                                            daggerboard_heading)
 
-        rudder_heading = bearing + rudder_yaw
-        craft_forward = craft_direction(bearing)
+        rudder_heading = yaw + rudder_yaw
+        craft_forward = craft_direction(yaw)
         rudder_relative_position = -craft_forward * craft_length / 2
         rudder_motion = np.array([-rudder_relative_position[1], rudder_relative_position[0]]) * angular_velocity
         rudder_velocity = craft_velocity + rudder_motion
@@ -148,55 +215,39 @@ def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sai
                                rudder_force[1]
 
         T = sail_moment + daggerboard_moment + rudder_moment + rudder_result_moment
-        alpha = T / craft_i
-
-        max_sail_rotation = 6 * 2 * np.pi / 60
+        angular_acceleration = T / craft_i
 
         relative_wind_velocity = wind_velocity - craft_velocity
         relative_wind_direction = np.atan2(-relative_wind_velocity[1], -relative_wind_velocity[0])
-        wind_angle = loop(relative_wind_direction - bearing)
-        sail_min, sail_max = sail_table[int(np.round(rad(wind_angle)))]
 
-        if desired_thrust > 0:
-            # max ahead
-            sail_set_point = deg(sail_max)
-        elif desired_thrust == 0:
-            # zero thrust
-            sail_set_point = relative_wind_direction - bearing
-        else:
-            # max astern
-            sail_set_point = deg(sail_min)
-
-        # todo Fix foil velocities to take the shortest path between two angles. -170 to 170 should take only 20 degrees
-
-        sail_velocity = np.clip(10 * angle_distance(sail_yaw, sail_set_point), -max_sail_rotation, max_sail_rotation)
-
+        # Add measurement error (noise, steady state error)
+        measured_yaw = yaw
+        measured_angular_velocity = angular_velocity
+        measured_sail_yaw = sail_yaw + deg(1)
+        measured_daggerboard_yaw = daggerboard_yaw + deg(1)
+        measured_rudder_yaw = rudder_yaw + deg(1)
+        measured_wind_direction = relative_wind_direction + deg(1)
+        maximum_motor_speed = 6 * 2 * np.pi / 60
         reversed_control = False
-        daggerboard_velocity = 0
 
-        bearing_error = -angle_distance(bearing, desired_bearing)
-        e = bearing_error
-        de_dt = -angular_velocity if bearing_error < 0 else angular_velocity
+        algorithm_input = ControlAlgorithmInput(desired_thrust=desired_thrust, desired_yaw=desired_yaw,
+                                                measured_yaw=measured_yaw,
+                                                measured_angular_velocity=measured_angular_velocity,
+                                                measured_sail_yaw=measured_sail_yaw,
+                                                measured_daggerboard_yaw=measured_daggerboard_yaw,
+                                                measured_rudder_yaw=measured_rudder_yaw,
+                                                measured_wind_direction=measured_wind_direction,
+                                                maximum_motor_speed=maximum_motor_speed, sail_table=sail_table,
+                                                reversed_control=reversed_control, integrated_error=integrated_error)
+        output = control_algorithm(algorithm_input)
 
-        P = 1.0
-        I = 0.1
-        D = 0.0
-        rudder_error = deg(5)
+        # Account for motor speed
+        sail_velocity = np.clip(output.commanded_sail_velocity, -maximum_motor_speed, maximum_motor_speed)
+        daggerboard_velocity = np.clip(output.commanded_daggerboard_velocity, -maximum_motor_speed, maximum_motor_speed)
+        rudder_velocity = np.clip(output.commanded_rudder_velocity, -maximum_motor_speed, maximum_motor_speed)
 
-        output = e * P + integrated_error * I - de_dt * D
-
-        max_rudder_deflection = deg(12)
-        rudder_set_point = np.clip(output, -max_rudder_deflection, max_rudder_deflection)
-
-        if reversed_control:
-            rudder_set_point *= -1
-
-        measured_rudder_angle = rudder_yaw + rudder_error
-        rudder_velocity = np.clip(10 * (rudder_set_point - measured_rudder_angle), -max_sail_rotation,
-                                  max_sail_rotation)
-
-        return np.array(
-            [vx, vy, ax, ay, angular_velocity, alpha, sail_velocity, daggerboard_velocity, rudder_velocity, e])
+        return np.array([velocity_x, velocity_y, ax, ay, angular_velocity, angular_acceleration, sail_velocity,
+                         daggerboard_velocity, rudder_velocity, output.measured_error])
 
     return derivative
 
@@ -289,8 +340,8 @@ def main():
 
     # Top-level control points
     desired_thrust = 1  # ranges from -1 to 1 for full astern to full ahead
-    desired_bearing = 0  # ranges from -pi rad to pi rad for west south and east south
-    bearing_speed = 60 * np.pi / 180
+    desired_yaw = 0  # ranges from -pi rad to pi rad for west south and east south
+    yaw_speed = 60 * np.pi / 180
 
     # Simulation state
     state_vector = np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
@@ -321,28 +372,28 @@ def main():
         if keys[pygame.K_UP]:
             desired_thrust = 1
         if keys[pygame.K_LEFT]:
-            desired_bearing -= bearing_speed * dt
+            desired_yaw -= yaw_speed * dt
         if keys[pygame.K_DOWN]:
             desired_thrust = -1
         if keys[pygame.K_RIGHT]:
-            desired_bearing += bearing_speed * dt
+            desired_yaw += yaw_speed * dt
         if keys[pygame.K_r]:
             desired_thrust = 0
 
         desired_thrust = np.clip(desired_thrust, -1, 1)
         assert -1 <= desired_thrust <= 1
 
-        if desired_bearing > np.pi:
-            desired_bearing -= 2 * np.pi
-        if desired_bearing < -np.pi:
-            desired_bearing += 2 * np.pi
-        assert -np.pi <= desired_bearing <= np.pi
+        if desired_yaw > np.pi:
+            desired_yaw -= 2 * np.pi
+        if desired_yaw < -np.pi:
+            desired_yaw += 2 * np.pi
+        assert -np.pi <= desired_yaw <= np.pi
 
         # Simulate
         t1 = time.time()
         derivative_func = get_derivative(wind_direction, wind_speed, water_direction, water_speed, sail_chord,
                                          sail_span, daggerboard_chord, daggerboard_span, rudder_chord, rudder_span,
-                                         craft_mass, craft_i, craft_length, desired_bearing, desired_thrust, table)
+                                         craft_mass, craft_i, craft_length, desired_yaw, desired_thrust, table)
         sol1 = solve_ivp(derivative_func, [0, dt], state_vector)
         t2 = time.time()
         state_vector = sol1.y[:, -1]
@@ -351,14 +402,14 @@ def main():
         # Drawing
         screen.fill("white")
 
-        px, py, vx, vy, bearing, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw, _ = state_vector
+        px, py, vx, vy, yaw, angular_velocity, sail_yaw, daggerboard_yaw, rudder_yaw, _ = state_vector
 
-        boat_forward = forward(bearing)
-        boat_right = forward(bearing + np.pi / 2)
-        sail_forward = forward(bearing + sail_yaw)
-        desired_forward = forward(desired_bearing)
-        # daggerboard_forward = forward(bearing + daggerboard_yaw)
-        rudder_forward = forward(bearing + rudder_yaw)
+        boat_forward = forward(yaw)
+        boat_right = forward(yaw + np.pi / 2)
+        sail_forward = forward(yaw + sail_yaw)
+        desired_forward = forward(desired_yaw)
+        # daggerboard_forward = forward(yaw + daggerboard_yaw)
+        rudder_forward = forward(yaw + rudder_yaw)
 
         screen_center = pygame.Vector2(screen_width / 2, screen_height / 2)
 
@@ -393,7 +444,7 @@ def main():
         v = np.array([vx, vy])
         nv = np.linalg.norm(v)
         v_norm = v / nv if nv != 0 else np.array([0, 0])
-        actual_forward = np.array([np.cos(bearing), np.sin(bearing)])
+        actual_forward = np.array([np.cos(yaw), np.sin(yaw)])
 
         off_keel = np.linalg.norm(v * (1 - np.dot(v_norm, actual_forward)))
 
