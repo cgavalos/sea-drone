@@ -156,21 +156,29 @@ def control_algorithm(input: ControlAlgorithmInput) -> ControlAlgorithmOutput:
         rudder_set_point *= -1
 
     wind_angle = loop(input.measured_wind_direction - input.measured_yaw)
-    sail_min, sail_max = input.sail_table[int(np.round(rad(wind_angle)))]
+    sail_min_1, sail_min_2, sail_max_1, sail_max_2 = input.sail_table[int(np.round(rad(wind_angle)))]
 
     if input.desired_thrust > 0:
         # max ahead
-        sail_set_point = deg(sail_max)
+        if np.abs(angle_distance(input.measured_sail_yaw, deg(sail_max_1))) < np.abs(
+                angle_distance(input.measured_sail_yaw, deg(sail_max_2))):
+            sail_set_point = deg(sail_max_1)
+        else:
+            sail_set_point = deg(sail_max_2)
     elif input.desired_thrust == 0:
         # zero thrust
         sail_set_point = input.measured_wind_direction - input.measured_yaw
     else:
         # max astern
-        sail_set_point = deg(sail_min)
+        if np.abs(angle_distance(input.measured_sail_yaw, deg(sail_min_1))) < np.abs(
+                angle_distance(input.measured_sail_yaw, deg(sail_min_2))):
+            sail_set_point = deg(sail_min_1)
+        else:
+            sail_set_point = deg(sail_min_2)
 
     rudder_velocity = np.clip(10 * (rudder_set_point - input.measured_rudder_yaw), -input.maximum_motor_speed,
                               input.maximum_motor_speed)
-    sail_velocity = np.clip(10 * (sail_set_point - input.measured_sail_yaw), -input.maximum_motor_speed,
+    sail_velocity = np.clip(10 * angle_distance(input.measured_sail_yaw, sail_set_point), -input.maximum_motor_speed,
                             input.maximum_motor_speed)
 
     return ControlAlgorithmOutput(commanded_sail_velocity=sail_velocity, commanded_rudder_velocity=rudder_velocity,
@@ -257,13 +265,21 @@ def angle_distance(a1, a2):
     return loop(a2 - a1)
 
 
+def make_adjustment(angles, from_angle, threshold):
+    actual_angle_distance = rad(angle_distance(deg(angles), deg(from_angle))) / 180
+    return np.where(np.abs(actual_angle_distance) < threshold, 0, 10)
+
+
 def make_sail_set_point_table(re):
     all_angles = np.array(list(range(-180, 181, 1)))
     n = len(all_angles)
     table = dict()
 
-    last_max_angle = -90
-    last_min_angle = -180
+    last_max_angle_1 = -90
+    last_max_angle_2 = 90
+    last_min_angle_1 = -180
+    last_min_angle_2 = 0
+    angle_threshold = 20 / 180  # deg
 
     c_ks = along_keel_force(deg(all_angles), deg(all_angles), re).reshape(n, n)
 
@@ -271,23 +287,13 @@ def make_sail_set_point_table(re):
         c_k = c_ks[i, :]
         wind_angle = all_angles[i]
 
-        angle_threshold = 5 / 180  # deg
-        actual_angle_distance = rad(angle_distance(deg(all_angles), deg(last_max_angle))) / 180
-        angle_distance_clipped = np.where(np.abs(actual_angle_distance) < angle_threshold, 0, actual_angle_distance)
-        adjustment = (1 - 0.5 * angle_distance_clipped ** 2).reshape(-1)
-        last_max_angle = all_angles[np.argmax(c_k * adjustment)]
+        last_max_angle_1 = all_angles[np.argmax(c_k - make_adjustment(all_angles, last_max_angle_1, angle_threshold))]
+        last_max_angle_2 = all_angles[np.argmax(c_k - make_adjustment(all_angles, last_max_angle_2, angle_threshold))]
 
-        actual_angle_distance = rad(angle_distance(deg(all_angles), deg(last_min_angle))) / 180
-        angle_distance_clipped = np.where(np.abs(actual_angle_distance) < angle_threshold, 0, actual_angle_distance)
-        adjustment = (1 - 0.70 * angle_distance_clipped ** 2).reshape(-1)
-        last_min_angle = all_angles[np.argmax(-c_k * adjustment)]
+        last_min_angle_1 = all_angles[np.argmax(-c_k - make_adjustment(all_angles, last_min_angle_1, angle_threshold))]
+        last_min_angle_2 = all_angles[np.argmax(-c_k - make_adjustment(all_angles, last_min_angle_2, angle_threshold))]
 
-        # plt.plot(all_angles, - c_k, all_angles, - c_k * adjustment, all_angles, adjustment)
-        # plt.axvline(last_min_angle)
-        # plt.legend(['Original', 'Adjusted'])
-        # plt.show()
-
-        table[wind_angle] = (last_min_angle, last_max_angle)
+        table[wind_angle] = (last_min_angle_1, last_min_angle_2, last_max_angle_1, last_max_angle_2)
 
     return table
 
@@ -315,19 +321,19 @@ def main():
     rudder_span = inch(12)
     rudder_chord = inch(12)
 
-    table_re = air_density * 5 * sail_chord / air_dynamic_viscosity
+    table_re = air_density * 10 * sail_chord / air_dynamic_viscosity
     table = make_sail_set_point_table(table_re)
 
-    # angles = np.array(list(range(-180, 181)))
-    # res = [table[a] for a in angles]
-    # min_v = [r[0] for r in res]
-    # max_v = [r[1] for r in res]
-    # plt.plot(angles, min_v, angles, max_v)
-    # plt.xlim([-180, 180])
-    # plt.ylim([-180, 180])
-    # plt.grid()
-    # plt.legend(['Min', 'Max'])
-    # plt.show()
+    angles = np.array(list(range(-180, 181)))
+    res = [table[a] for a in angles]
+    min_v = [[r[0], r[1]] for r in res]
+    max_v = [[r[2], r[3]] for r in res]
+    plt.plot(angles, min_v, angles, max_v)
+    plt.xlim([-180, 180])
+    plt.ylim([-180, 180])
+    plt.grid()
+    plt.legend(['Min 1', 'Min 2', 'Max 1', 'Max 2'])
+    plt.show()
 
     # Pygame properties
     pygame.init()
@@ -351,7 +357,7 @@ def main():
     water_speed = 0  # m/s
 
     # Display
-    scale = 150
+    scale = 50
 
     sable = (64, 32, 0)
     # daffodil = (255, 255, 49)
