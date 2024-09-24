@@ -202,7 +202,7 @@ _ld_interp = _make_interpolator(_alpha, _re_v, [_c_ls, _c_ds])
 
 @line_profiler.profile
 def c_l_d(alpha, re):
-    _re = np.reshape(re, (-1, 1))
+    _re = np.reshape(re, (-1))
     our_alpha = np.reshape(alpha, (-1, 1))
     points = np.concatenate(
         [np.repeat(our_alpha, len(_re)).reshape(-1, 1), np.tile(_re, len(our_alpha)).reshape(-1, 1)], axis=1)
@@ -225,7 +225,7 @@ _m_interp = _make_interpolator(_alpha_c_m_c_4, _re_v_c_m, [_c_ms])
 
 
 def c_m_c_4(alpha, re):
-    _re = np.reshape(re, (-1, 1))
+    _re = np.reshape(re, (-1))
     our_alpha = np.reshape(alpha, (-1, 1))
     points = np.concatenate(
         [np.repeat(our_alpha, len(_re)).reshape(-1, 1), np.tile(_re, len(our_alpha)).reshape(-1, 1)], axis=1)
@@ -244,6 +244,10 @@ def _run_tests():
         v4 = func(2, 20000)
         v5 = func(1, 30000)
         v6 = func(2, 30000)
+
+        # print('expected', np.reshape([v1, v3, v5, v2, v4, v6], (2, 3)))
+        # print('actual', func([1, 2], [10000, 20000, 30000]))
+        # print(np.array([v1, v3, v5, v2, v4, v6]).reshape(2, 3) - func([1, 2], [10000, 20000, 30000]))
 
         assert np.linalg.norm(
             np.array([v1, v3, v5, v2, v4, v6]).reshape(2, 3) - func([1, 2], [10000, 20000, 30000])) < 1e-15
