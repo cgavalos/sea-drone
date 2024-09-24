@@ -405,7 +405,7 @@ def main():
         pygame.display.flip()
 
         # Wait for next frame
-        dt = clock.tick(60) / 1000
+        dt = clock.tick(30) / 1000
 
     pygame.quit()
 
