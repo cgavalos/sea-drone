@@ -136,6 +136,13 @@ class ControlAlgorithmOutput:
     measured_error: float
 
 
+def choose_closer(current, choice_1, choice_2):
+    if np.abs(angle_distance(current, choice_1)) < np.abs(angle_distance(current, choice_2)):
+        return choice_1
+    else:
+        return choice_2
+
+
 def control_algorithm(input: ControlAlgorithmInput) -> ControlAlgorithmOutput:
     """Given our estimations of position, velocity, yaws (hull, sail, rudder, daggerboard), etc., how should we command
     to achieve our goals?"""
@@ -165,21 +172,15 @@ def control_algorithm(input: ControlAlgorithmInput) -> ControlAlgorithmOutput:
 
     if input.desired_thrust > 0:
         # max ahead
-        if np.abs(angle_distance(input.measured_sail_yaw, deg(sail_max_1))) < np.abs(
-                angle_distance(input.measured_sail_yaw, deg(sail_max_2))):
-            sail_set_point = deg(sail_max_1)
-        else:
-            sail_set_point = deg(sail_max_2)
+        sail_set_point = choose_closer(input.measured_sail_yaw, deg(sail_max_1), deg(sail_max_2))
     elif input.desired_thrust == 0:
         # zero thrust
-        sail_set_point = input.measured_wind_direction - input.measured_yaw
+        zero_1 = loop(input.measured_wind_direction - input.measured_yaw)
+        zero_2 = loop(zero_1 + deg(180))
+        sail_set_point = choose_closer(input.measured_sail_yaw, zero_1, zero_2)
     else:
         # max astern
-        if np.abs(angle_distance(input.measured_sail_yaw, deg(sail_min_1))) < np.abs(
-                angle_distance(input.measured_sail_yaw, deg(sail_min_2))):
-            sail_set_point = deg(sail_min_1)
-        else:
-            sail_set_point = deg(sail_min_2)
+        sail_set_point = choose_closer(input.measured_sail_yaw, deg(sail_min_1), deg(sail_min_2))
 
     rudder_velocity = np.clip(10 * (rudder_set_point - input.measured_rudder_yaw), -input.maximum_motor_speed,
                               input.maximum_motor_speed)
