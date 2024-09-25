@@ -330,16 +330,16 @@ def main():
     table_re = air_density * 1 * sail_chord / air_dynamic_viscosity
     table = make_sail_set_point_table(table_re)
 
-    angles = np.array(list(range(-180, 181)))
-    res = [table[a] for a in angles]
-    min_v = [[r[0], r[1]] for r in res]
-    max_v = [[r[2], r[3]] for r in res]
-    plt.plot(angles, min_v, angles, max_v)
-    plt.xlim([-180, 180])
-    plt.ylim([-180, 180])
-    plt.grid()
-    plt.legend(['Min 1', 'Min 2', 'Max 1', 'Max 2'])
-    plt.show()
+    # angles = np.array(list(range(-180, 181)))
+    # res = [table[a] for a in angles]
+    # min_v = [[r[0], r[1]] for r in res]
+    # max_v = [[r[2], r[3]] for r in res]
+    # plt.plot(angles, min_v, angles, max_v)
+    # plt.xlim([-180, 180])
+    # plt.ylim([-180, 180])
+    # plt.grid()
+    # plt.legend(['Min 1', 'Min 2', 'Max 1', 'Max 2'])
+    # plt.show()
 
     # Pygame properties
     pygame.init()
