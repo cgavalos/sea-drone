@@ -154,17 +154,17 @@ def control_algorithm(input: ControlAlgorithmInput) -> ControlAlgorithmOutput:
     # todo: use real measurement algo for reverse and remove this hack
     # todo: fix accumulation of error issue that causes overcorrection. see how we can make the integrator leaky
     if input.desired_thrust < 0:
-        P = -1.0
-        I = 0.05
-        D = 0.0
+        p = -2.0
+        i = 0.01
+        d = 0.0
     else:
         # todo: fix complete error in control when switched from reverse to neutral or forward
-        P = 1.0
-        I = 0.05
-        D = 0.0
+        p = 2.0
+        i = 0.01
+        d = 0.0
 
     max_rudder_deflection = deg(12)
-    rudder_set_point = np.clip(measured_error * P + input.integrated_error * I - de_dt * D, -max_rudder_deflection,
+    rudder_set_point = np.clip(measured_error * p + input.integrated_error * i - de_dt * d, -max_rudder_deflection,
                                max_rudder_deflection)
 
     wind_angle = loop(input.measured_wind_direction - input.measured_yaw)
