@@ -1,11 +1,9 @@
-from naca0015 import lift_coefficient as cl, drag_coefficient as cd
-from seawater import density as rho_sw
-from air import density as rho_air
-from scipy.integrate import solve_ivp
 import numpy as np
-from hollow_cylinder import mass as mass_hollow_cylinder, vertical as i_vertical_hollow_cylinder, \
+from scipy.integrate import solve_ivp
+
+from geometry.hollow_cylinder import mass as mass_hollow_cylinder, vertical as i_vertical_hollow_cylinder, \
     horizontal as i_horizontal_hollow_cylinder
-from pvc import density as rho_pvc
+from materials.pvc import density as rho_pvc
 
 m_ft = 0.3048
 m_in = m_ft / 12

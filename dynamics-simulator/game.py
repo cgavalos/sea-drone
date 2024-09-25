@@ -8,9 +8,9 @@ import pygame
 from pygame import Vector2
 from scipy.integrate import solve_ivp
 
-from air import density as air_density, dynamic_viscosity as air_dynamic_viscosity
 from airfoils.naca0012 import c_l, c_d, c_m_c_4_single, c_l_d_single
-from seawater import density as water_density, dynamic_viscosity as water_dynamic_viscosity
+from materials.air import density as air_density, dynamic_viscosity as air_dynamic_viscosity
+from materials.seawater import density as water_density, dynamic_viscosity as water_dynamic_viscosity
 
 
 def rad(radians):
