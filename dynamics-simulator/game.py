@@ -327,7 +327,7 @@ def main():
     rudder_span = inch(12)
     rudder_chord = inch(12)
 
-    table_re = air_density * 10 * sail_chord / air_dynamic_viscosity
+    table_re = air_density * 1 * sail_chord / air_dynamic_viscosity
     table = make_sail_set_point_table(table_re)
 
     angles = np.array(list(range(-180, 181)))
