@@ -462,8 +462,8 @@ def main():
 
         speed_text = f'Absolute speed: {np.sqrt(vx ** 2 + vy ** 2):.2f} m/s vertical: {vx:.2f} m/s horizontal: {vy:.2f} m/s off-keel: {off_keel:.2f} m/s, elapsed: {elapsed_time:.2f}ms'
         text = font.render(speed_text, True, black, white)
-        textRect = text.get_rect()
-        screen.blit(text, textRect)
+        text_rect = text.get_rect()
+        screen.blit(text, text_rect)
 
         pygame.display.flip()
 
@@ -485,7 +485,7 @@ def test_plot():
 
 
 def min_max_plot():
-    wind_angle = np.linspace(0, np.pi, 360)
+    wind_angle = np.linspace(0.0, np.pi, 360)
     re = 700e3
     mat = np.concatenate([min_max_keel_force(a, re).reshape(1, 2) for a in wind_angle], axis=0)
     px = wind_angle * 180 / np.pi
