@@ -143,17 +143,17 @@ def choose_closer(current, choice_1, choice_2):
         return choice_2
 
 
-def control_algorithm(input: ControlAlgorithmInput) -> ControlAlgorithmOutput:
+def control_algorithm(algo_input: ControlAlgorithmInput) -> ControlAlgorithmOutput:
     """Given our estimations of position, velocity, yaws (hull, sail, rudder, daggerboard), etc., how should we command
     to achieve our goals?"""
     # Todo: consider deferring desync problem for later... perhaps move that into a "measurement" algorithm?
     # Todo: make separate measurement and control algorithms if possible. can these algorithms really be stateless?
-    measured_error = -angle_distance(input.measured_yaw, input.desired_yaw)
-    de_dt = -input.measured_angular_velocity if measured_error < 0 else input.measured_angular_velocity
+    measured_error = -angle_distance(algo_input.measured_yaw, algo_input.desired_yaw)
+    de_dt = -algo_input.measured_angular_velocity if measured_error < 0 else algo_input.measured_angular_velocity
 
     # todo: use real measurement algo for reverse and remove this hack
     # todo: fix accumulation of error issue that causes overcorrection. see how we can make the integrator leaky
-    if input.desired_thrust < 0:
+    if algo_input.desired_thrust < 0:
         p = -2.0
         i = 0.01
         d = 0.0
@@ -164,28 +164,29 @@ def control_algorithm(input: ControlAlgorithmInput) -> ControlAlgorithmOutput:
         d = 0.0
 
     max_rudder_deflection = deg(12)
-    rudder_set_point = np.clip(measured_error * p + input.integrated_error * i - de_dt * d, -max_rudder_deflection,
+    rudder_set_point = np.clip(measured_error * p + algo_input.integrated_error * i - de_dt * d, -max_rudder_deflection,
                                max_rudder_deflection)
 
-    wind_angle = loop(input.measured_wind_direction - input.measured_yaw)
-    sail_min_1, sail_min_2, sail_max_1, sail_max_2 = input.sail_table[int(np.round(rad(wind_angle)))]
+    wind_angle = loop(algo_input.measured_wind_direction - algo_input.measured_yaw)
+    sail_min_1, sail_min_2, sail_max_1, sail_max_2 = algo_input.sail_table[int(np.round(rad(wind_angle)))]
 
-    if input.desired_thrust > 0:
+    if algo_input.desired_thrust > 0:
         # max ahead
-        sail_set_point = choose_closer(input.measured_sail_yaw, deg(sail_max_1), deg(sail_max_2))
-    elif input.desired_thrust == 0:
+        sail_set_point = choose_closer(algo_input.measured_sail_yaw, deg(sail_max_1), deg(sail_max_2))
+    elif algo_input.desired_thrust == 0:
         # zero thrust
-        zero_1 = loop(input.measured_wind_direction - input.measured_yaw)
+        zero_1 = loop(algo_input.measured_wind_direction - algo_input.measured_yaw)
         zero_2 = loop(zero_1 + deg(180))
-        sail_set_point = choose_closer(input.measured_sail_yaw, zero_1, zero_2)
+        sail_set_point = choose_closer(algo_input.measured_sail_yaw, zero_1, zero_2)
     else:
         # max astern
-        sail_set_point = choose_closer(input.measured_sail_yaw, deg(sail_min_1), deg(sail_min_2))
+        sail_set_point = choose_closer(algo_input.measured_sail_yaw, deg(sail_min_1), deg(sail_min_2))
 
-    rudder_velocity = np.clip(10 * (rudder_set_point - input.measured_rudder_yaw), -input.maximum_motor_speed,
-                              input.maximum_motor_speed)
-    sail_velocity = np.clip(10 * angle_distance(input.measured_sail_yaw, sail_set_point), -input.maximum_motor_speed,
-                            input.maximum_motor_speed)
+    rudder_velocity = np.clip(10 * (rudder_set_point - algo_input.measured_rudder_yaw), -algo_input.maximum_motor_speed,
+                              algo_input.maximum_motor_speed)
+    sail_velocity = np.clip(10 * angle_distance(algo_input.measured_sail_yaw, sail_set_point),
+                            -algo_input.maximum_motor_speed,
+                            algo_input.maximum_motor_speed)
 
     return ControlAlgorithmOutput(commanded_sail_velocity=sail_velocity, commanded_rudder_velocity=rudder_velocity,
                                   commanded_daggerboard_velocity=0, measured_error=measured_error)
@@ -222,14 +223,14 @@ def get_derivative(wind_direction, wind_speed, water_direction, water_speed, sai
                                                                  rudder_velocity, rudder_chord, rudder_span,
                                                                  rudder_heading)
 
-        F = sail_force + daggerboard_force + rudder_force
-        ax, ay = F / craft_mass
+        f = sail_force + daggerboard_force + rudder_force
+        ax, ay = f / craft_mass
 
         rudder_result_moment = -rudder_force[0] * rudder_relative_position[1] + rudder_relative_position[0] * \
                                rudder_force[1]
 
-        T = sail_moment + daggerboard_moment + rudder_moment + rudder_result_moment
-        angular_acceleration = T / craft_i
+        t = sail_moment + daggerboard_moment + rudder_moment + rudder_result_moment
+        angular_acceleration = t / craft_i
 
         relative_wind_velocity = wind_velocity - craft_velocity
         relative_wind_direction = np.atan2(-relative_wind_velocity[1], -relative_wind_velocity[0])
@@ -271,7 +272,7 @@ def angle_distance(a1, a2):
     return loop(a2 - a1)
 
 
-def make_adjustment(angles, from_angle, threshold):
+def make_adjustment(angles, from_angle: float, threshold: float):
     actual_angle_distance = rad(angle_distance(deg(angles), deg(from_angle))) / 180
     return np.where(np.abs(actual_angle_distance) < threshold, 0, 10)
 
@@ -329,17 +330,6 @@ def main():
 
     table_re = air_density * 1 * sail_chord / air_dynamic_viscosity
     table = make_sail_set_point_table(table_re)
-
-    # angles = np.array(list(range(-180, 181)))
-    # res = [table[a] for a in angles]
-    # min_v = [[r[0], r[1]] for r in res]
-    # max_v = [[r[2], r[3]] for r in res]
-    # plt.plot(angles, min_v, angles, max_v)
-    # plt.xlim([-180, 180])
-    # plt.ylim([-180, 180])
-    # plt.grid()
-    # plt.legend(['Min 1', 'Min 2', 'Max 1', 'Max 2'])
-    # plt.show()
 
     # Pygame properties
     pygame.init()
