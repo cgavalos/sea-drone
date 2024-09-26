@@ -33,10 +33,11 @@ def slope(x, a_b):
     return np.sin(theta_v) / (a_b - np.cos(theta_v)) * -a
 
 
-def gradient(x, a_b):
-    dy_dx = slope(x, a_b)
-    length = np.sqrt(1 + dy_dx ** 2)
-    return -dy_dx / length, 1 / length
+def gradient(dy_dx):
+    arr = np.reshape(dy_dx, (-1, 1))
+    length = np.sqrt(1 + np.square(arr))
+    ones = np.ones_like(arr)
+    return np.concatenate([-arr / length, ones / length], axis=1)
 
 
 if __name__ == '__main__':
