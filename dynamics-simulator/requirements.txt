@@ -4,3 +4,5 @@ scipy
 pygame
 line_profiler
 PyQt5
+sympy
+jupyterlab
