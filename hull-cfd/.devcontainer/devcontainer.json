@@ -3,7 +3,14 @@
 {
 	"name": "hullcfd",
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-	"image": "microfluidica/openfoam:2406"
+	"image": "microfluidica/openfoam:2406",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"Zhikui.vscode-openfoam"
+			]
+		}
+	}
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	// "features": {},
