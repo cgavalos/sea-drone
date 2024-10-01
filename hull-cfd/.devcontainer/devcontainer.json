@@ -10,7 +10,7 @@
 				"Zhikui.vscode-openfoam"
 			]
 		}
-	}
+	},
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	// "features": {},
@@ -19,7 +19,7 @@
 	// "forwardPorts": [],
 
 	// Use 'postCreateCommand' to run commands after the container is created.
-	// "postCreateCommand": "apt -y update && apt upgrade -y && apt install -y vim"
+	"postCreateCommand": "apt -y update && apt upgrade -y && apt install -y git"
 
 	// Configure tool-specific properties.
 	// "customizations": {},
