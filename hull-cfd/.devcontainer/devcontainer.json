@@ -19,7 +19,7 @@
 	// "forwardPorts": [],
 
 	// Use 'postCreateCommand' to run commands after the container is created.
-	"postCreateCommand": "apt -y update && apt upgrade -y && apt install -y git"
+	"postCreateCommand": "sh .devcontainer/setup.sh"
 
 	// Configure tool-specific properties.
 	// "customizations": {},
