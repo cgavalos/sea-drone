@@ -3,7 +3,7 @@
 {
 	"name": "hullcfd",
 	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-	"image": "microfluidica/openfoam:2406",
+	"image": "opencfd/openfoam-default:2406",
 	"customizations": {
 		"vscode": {
 			"extensions": [
