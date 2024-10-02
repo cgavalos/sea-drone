@@ -8,4 +8,7 @@ cd "${0%/*}" || exit                                # Run from this directory
 
 (cd background && ./Allrun)
 
+touch overset-1/overset-1.foam
+touch overset-2/overset-2.foam
+touch background/background.foam
 #------------------------------------------------------------------------------
