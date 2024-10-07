@@ -3,6 +3,8 @@
         "*": "OpenFOAM",
         "Allclean": "shellscript",
         "Allrun": "shellscript",
-        "Allrun.pre": "shellscript"
+        "Allrun.pre": "shellscript",
+        ".gitignore": "ignore",
+        "*.pvsm": "xml"
     }
 }
