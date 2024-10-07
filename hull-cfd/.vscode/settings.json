@@ -2,6 +2,7 @@
     "files.associations": {
         "*": "OpenFOAM",
         "Allclean": "shellscript",
-        "Allrun": "shellscript"
+        "Allrun": "shellscript",
+        "Allrun.pre": "shellscript"
     }
 }
