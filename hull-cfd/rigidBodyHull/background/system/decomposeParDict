@@ -14,13 +14,13 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-numberOfSubdomains 32;
+numberOfSubdomains 24;
 
 method          hierarchical;
 
 coeffs
 {
-    n           (32 1 1);
+    n           (24 1 1);
 }
 
 
