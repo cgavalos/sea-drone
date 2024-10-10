@@ -5,8 +5,10 @@ cd "${0%/*}" || exit                                # Run from this directory
 
 canCompile || exit 0    # Dynamic code
 
-runApplication blockMesh
+runApplication decomposePar -force
 
-runApplication $(getApplication)
+runParallel $(getApplication)
+
+runParallel redistributePar -reconstruct -overwrite
 
 #------------------------------------------------------------------------------
