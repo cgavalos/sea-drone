@@ -21,7 +21,7 @@ actions
         type    cellSet;
         action  new;
         source  boxToCell;
-        box     (0.38 0.38 0.2) (0.62 0.62 0.6);
+        box     (-0.055 -0.625 0.445) (0.055 0.625 0.555);
     }
 
     {
