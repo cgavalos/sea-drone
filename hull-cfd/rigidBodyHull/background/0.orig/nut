@@ -34,7 +34,7 @@ boundaryField
         value           $internalField;
     }
 
-    "(BLADES|HUB_DISK|HUB|HUB_COVER|HULL*.*)"
+    "(HULL*.*)"
     {
         type            nutkWallFunction;
         value           $internalField;

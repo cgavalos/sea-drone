@@ -70,7 +70,6 @@ oversetInterpolation
    (
         (500 500 500)
         (500 500 500)
-        (500 500 500)
     );
 
     holeLayers          6;

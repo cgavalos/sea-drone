@@ -40,12 +40,6 @@ boundaryField
         value           $internalField;
     }
 
-    "(BLADES|HUB_DISK|HUB)"
-    {
-        type            fixedFluxPressure;
-        value           $internalField;
-    }
-
     "(overset-1|oversetPatch)"
     {
         type            overset;

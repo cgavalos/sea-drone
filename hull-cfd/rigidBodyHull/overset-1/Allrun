@@ -6,7 +6,7 @@ cd "${0%/*}" || exit                                # Run from this directory
 mkdir -p constant/triSurface
 
 cp -f \
-    "$FOAM_TUTORIALS"/resources/geometry/rigidBodyHull/HULL.obj.gz \
+    ../../blender-hull/HULL.obj.gz \
     constant/triSurface/
 
 runApplication blockMesh

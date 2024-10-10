@@ -41,12 +41,6 @@ boundaryField
         value           $internalField;
     }
 
-    "(BLADES|HUB_DISK|HUB)"
-    {
-        type            epsilonWallFunction;
-        value           $internalField;
-    }
-
     "(overset-1|oversetPatch)"
     {
         type           overset;

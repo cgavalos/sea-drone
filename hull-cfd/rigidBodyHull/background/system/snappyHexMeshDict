@@ -79,15 +79,15 @@ addLayersControls
 meshQualityControls
 {
     minVol          1e-13;
-    minTetQuality   1e-16;
-    minArea         1e-13;
+    minTetQuality   1e-13;
+    minArea         -1;
     minTwist        0.05;
-    minDeterminant  1e-06;
-    minFaceWeight   0.02;
+    minDeterminant  0.001;
+    minFaceWeight   0.05;
     minVolRatio     0.01;
     minTriangleTwist -1;
     minFlatness     0.5;
-    maxNonOrtho     70;
+    maxNonOrtho     65;
     maxBoundarySkewness 20;
     maxInternalSkewness 4;
     maxConcave      80;

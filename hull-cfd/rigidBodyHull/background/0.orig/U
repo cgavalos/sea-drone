@@ -22,7 +22,7 @@ boundaryField
 {
     #includeEtc "caseDicts/setConstraintTypes"
 
-    "(BLADES|HUB_DISK|HUB|HUB_COVER|HULL*.*)"
+    "(HULL*.*)"
     {
         type            movingWallVelocity;
         value           uniform (0 0 0);

@@ -30,10 +30,6 @@ geometry
             {
                 name    HULL;
             }
-            HULL_DISK
-            {
-                name    HULL_DISK;
-            }
         }
     }
 
@@ -80,10 +76,6 @@ castellatedMeshControls
                 {
                     level (2 2);
                 }
-                HULL_DISK
-                {
-                    level (2 2);
-                }
             }
         }
     }
@@ -125,7 +117,7 @@ addLayersControls
 {
     layers
     {
-        "(HULL_DISK|HULL)"
+        "(HULL)"
         {
             nSurfaceLayers 4;
         }
