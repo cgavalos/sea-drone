@@ -22,7 +22,7 @@ actions
         action  new;
         source  regionsToCell;
 
-        insidePoints ((-6 0 0.0));
+        insidePoints ((-0.5 0 0.0));
     }
 
     {

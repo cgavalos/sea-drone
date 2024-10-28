@@ -95,7 +95,7 @@ castellatedMeshControls
         }
     }
 
-    locationInMesh ( 4.3245044 0.88143855 0.86520574 ) ;
+    locationInMesh ( 0.0 0.0 0.0 ) ;
 }
 
 snapControls
