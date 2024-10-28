@@ -5,6 +5,7 @@
         "Allrun": "shellscript",
         "Allrun.pre": "shellscript",
         ".gitignore": "ignore",
-        "*.pvsm": "xml"
+        "*.pvsm": "xml",
+        "*.py": "python"
     }
 }
